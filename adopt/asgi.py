@@ -11,23 +11,24 @@ from chat.middleware import TokenAuthMiddleware
 from chat.routing import websocket_urlpatterns
 from channels.routing import ProtocolTypeRouter, URLRouter
 from channels.auth import AuthMiddlewareStack
+from channels.security.websocket import AllowedHostsOriginValidator, OriginValidator
 from django.core.asgi import get_asgi_application
 import django
 import os
 import sys
 # sys.path.append("../")
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'adopt.settings')
-django.setup()
+# os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'adopt.settings')
+# django.setup()
 # settings.configure()
 
 
-django_asgi_app = get_asgi_application()
+# django_asgi_app = get_asgi_application()
 
 application = ProtocolTypeRouter({
-    "http": django_asgi_app,
-    "websocket": TokenAuthMiddleware(
+    # "http": django_asgi_app,
+    "websocket": AllowedHostsOriginValidator(TokenAuthMiddleware(
         URLRouter(
             websocket_urlpatterns
         )
-    ),
+    )),
 })

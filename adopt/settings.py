@@ -28,7 +28,7 @@ SECRET_KEY = 'django-insecure-*g6b%t$itp(%%*h&e2jpc+z%jbe=pzr=#r=t%q^!3rbxd8cl07
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["*"]
 
 
 # Application definition
@@ -103,6 +103,9 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'adopt.wsgi.application'
 
+REST_AUTH_SERIALIZERS = {
+    'TOKEN_SERIALIZER': 'user.serializers.CustomTokenSerializer'
+}
 
 # Database
 # https://docs.djangoproject.com/en/4.0/ref/settings/#databases

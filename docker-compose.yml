@@ -1,6 +1,12 @@
 version: '3.3'
 
 services:
+  daphne:
+    image: tbeadle/daphne:1.3.0
+    build: 
+      context: .
+      dockerfile: Dockerfile.daphne
+
   redis:
     image: "redis:6-alpine"
     ports: 
@@ -8,14 +14,13 @@ services:
 
   web:
     build: .
-    # command: gunicorn adopt.wsgi:application --bind 0.0.0.0:8000 && daphne -p 8001 adopt.asgi:application
-    command: python /code/manage.py runserver 0.0.0.0:8000
+    # command: gunicorn adopt.wsgi:application --bind 0.0.0.0:8000
+    command: python /code/manage.py runserver 0.0.0.0:8000 
     # command: daphne -p 8000 adopt.asgi:application
     volumes:
       - .:/code
     ports:
       - 8000:8000
-      - 8001:8001
     env_file:
       - ./.env
     depends_on:
