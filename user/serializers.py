@@ -3,15 +3,24 @@ from .models import Profile
 from dj_rest_auth.models import TokenModel
 
 class ProfileSerializer(serializers.ModelSerializer):
+    photo = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
         model = Profile
-        fields = ('id', 'user', 'job', 'created_at')
-        read_only_fields = ('id', 'user', 'created_at')
+        fields = ('id', 'user', 'job', 'created_at', 'age', 'name', 'email', 'photo', 'extra_data')
+        read_only_fields = ('id', 'user', 'created_at', 'photo')
+
+    def get_photo(self, instance):
+        images = instance.photo.all()
+        links = []
+        for image in images:
+            links.append({"path": image.image.url, "id": image.id})
+        return links
 
 
 class CustomTokenSerializer(serializers.ModelSerializer):
     profile = serializers.SerializerMethodField()
+    
 
     class Meta:
         model = TokenModel

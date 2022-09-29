@@ -10,7 +10,41 @@ from django.contrib.auth import get_user_model
 User = get_user_model()
 
 
-class PetTypeAPIView(generics.ListCreateAPIView):
+class QuestionAPIView(APIView):
+    authentication_classes = []
+    permission_classes = []
+
+    def get(self, request):
+        rescuer_questions = {
+            '1':{'question':'What species is it?', 'options':['Dog', 'Cat']},
+            '2':{'question':'What is the age of the pet', 'options':'number'},
+            '3':{'question':'Add 3-4 pictures', 'options':'images'},
+            '4':{'question':'Add a video', 'options':'video'},
+            '5':{'question':'Is the pet vaccinated?', 'options':['Yes', 'No']},
+            '6':{'question':'Is the pet dewormed?', 'options':['Yes', 'No']},
+            '7':{'question':'Pet Description', 'options':'text'},
+        }
+
+        adopter_questions = {
+            '1':{'question':'What is your Name?', 'options':'string'},
+            '2':{'question':'What is your Age?', 'options':'number'},
+            '3':{'question':'What is your Email?', 'options':'string'},
+            '4':{'question':'Does anyone in home have pet allergies?', 'options':['Yes', 'No']},
+            '5':{'question':'If you’re not home, is pet tied?', 'options':['Yes', 'No']},
+            '6':{'question':'Commitment ?', 'options':['Yes', 'No']},
+            '7':{'question':'How can you take care of the pet', 'options':'text'},
+            '8':{'question':'Where is dog?', 'options':['tied outside', 'tied indoors', 'loose inside', 'loose outside']},
+        }
+        job = self.request.query_params.get('job', None)
+        if job == 'rescuer':
+            return Response(rescuer_questions)
+        elif job == 'adopter':
+            return Response(adopter_questions)
+        return Response({'message': 'Invalid job'}, status=status.HTTP_400_BAD_REQUEST)
+
+
+
+class PetTypeAPIView(generics.ListAPIView):
     queryset = PetType.objects.all()
     serializer_class = PetTypeSerializer
 
@@ -20,23 +54,36 @@ class PetListAPIView(generics.ListCreateAPIView):
     serializer_class = PetListSerializer
 
     def get_queryset(self):
-        queryset = Pet.objects.all()
+        queryset = Pet.objects.filter(owner=None)
         type = self.request.query_params.get('type', None)
         if type is not None:
             queryset = queryset.filter(pet_type__name=type)
         return queryset
 
     def create(self, request, *args, **kwargs):
-        if request.user.profile.job == "Rescue":
-            return super().create(request, *args, **kwargs)
+        if request.user.profile.job == "Rescuer":
+            return Response(PetListSerializer(PetListSerializer(context={'request':request}).create2(request.data)).data)
         # return super().create(request, *args, **kwargs)
         return Response({"error": "You are not allowed to create a pet"}, status=status.HTTP_403_FORBIDDEN)
+
+
+class MyPetsRescueAPIView(generics.ListAPIView):
+    serializer_class = PetListSerializer
+
+    def get_queryset(self):
+        return Pet.objects.filter(rescuer=self.request.user)
+
+class MyPetsOwnerAPIView(generics.ListAPIView):
+    serializer_class = PetListSerializer
+
+    def get_queryset(self):
+        return Pet.objects.filter(owner=self.request.user)
 
 
 class PetAddOwnerAPIVIew(APIView):
 
     def post(self, request, pk):
         pet = Pet.objects.get(id=pk)
-        pet.owner = User.objects.get(id=request.data['owner'])
+        pet.owner = User.objects.get(id=request.data['owner'], profile__job="Owner")
         pet.save()
         return Response({"message": "Pet adopted successfully"}, status=status.HTTP_200_OK)

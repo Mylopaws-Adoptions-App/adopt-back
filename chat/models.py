@@ -30,7 +30,7 @@ class Message(models.Model):
         User, on_delete=models.CASCADE, related_name="messages")
     chatroom = models.ForeignKey(
         Chatroom, on_delete=models.CASCADE, related_name='messages')
-    # read = models.BooleanField(default=False)
+    read = models.BooleanField(default=False)
 
     class Meta:
         ordering = ['-created_at']

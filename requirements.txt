@@ -4,7 +4,7 @@ django==4.0.3
 gunicorn==20.1.0
 psycopg2-binary==2.9.3
 redis==4.0.2
-redis-server
+# redis-server
 sqlparse==0.4.2; python_version >= '3.5'
 tzdata==2021.5; sys_platform == 'win32'
 channels-redis

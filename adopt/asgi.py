@@ -7,18 +7,18 @@ For more information on this file, see
 https://docs.djangoproject.com/en/4.0/howto/deployment/asgi/
 """
 
+import django
+import os
+import sys
+sys.path.append("../")
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'adopt.settings')
+django.setup()
 from chat.middleware import TokenAuthMiddleware
 from chat.routing import websocket_urlpatterns
 from channels.routing import ProtocolTypeRouter, URLRouter
 from channels.auth import AuthMiddlewareStack
 from channels.security.websocket import AllowedHostsOriginValidator, OriginValidator
 from django.core.asgi import get_asgi_application
-import django
-import os
-import sys
-# sys.path.append("../")
-# os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'adopt.settings')
-# django.setup()
 # settings.configure()
 
 

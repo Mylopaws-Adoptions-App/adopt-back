@@ -33,4 +33,10 @@ class AddMessageAPIView(APIView):
             'type': 'get_message',
             'message': MessageSerializer(message).data,
         })
+        for user in chatroom.users.all():
+                async_to_sync(channel_layer.group_send)(str(user.id), {
+                'type': 'get_message',
+                'chatroom_static_id': str(chatroom.static_id),
+                'message': MessageSerializer(message).data,
+            })
         return Response(MessageSerializer(message).data)

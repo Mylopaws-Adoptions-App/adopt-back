@@ -1,5 +1,6 @@
 from django.contrib import admin
-from .models import Pet, PetType
+from .models import Pet, PetType, PetImage
 # Register your models here.
 admin.site.register(Pet)
+admin.site.register(PetImage)
 admin.site.register(PetType)

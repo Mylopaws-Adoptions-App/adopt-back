@@ -4,7 +4,7 @@ from dj_rest_auth.registration.views import SocialLoginView
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import generics
-from .models import Profile
+from .models import Profile, UserImage
 from .serializers import ProfileSerializer
 
 class GoogleLogin(SocialLoginView):
@@ -15,5 +15,15 @@ class UpdateProfileAPIVIew(generics.UpdateAPIView):
     serializer_class = ProfileSerializer
 
     def get_object(self):
-        return Profile.objects.get(user=self.request.user)
+        return Profile.objects.get_or_create(user=self.request.user)[0]
+
+    def perform_update(self, serializer):
+        serializer.save(user=self.request.user)
+        photolist = []
+        photos = self.request.data.getlist('photo')   
+        if len(photos) > 4 or len(photos) < 1:
+            raise Exception('Photos must be 1 to 4')
+        for photo in photos:
+            photolist.append(UserImage.objects.create(image=photo))
+        self.request.user.profile.photo.set(photolist)
 
