@@ -2,6 +2,8 @@ from django.shortcuts import render
 from .models import Pet, PetType
 from .serializers import PetListSerializer, PetDetailSerializer, PetTypeSerializer
 from rest_framework import generics
+from django.forms import ValidationError
+from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework import status
@@ -65,6 +67,21 @@ class PetListAPIView(generics.ListCreateAPIView):
             return Response(PetListSerializer(PetListSerializer(context={'request':request}).create2(request.data)).data)
         # return super().create(request, *args, **kwargs)
         return Response({"error": "You are not allowed to create a pet"}, status=status.HTTP_403_FORBIDDEN)
+
+
+class PetDetailAPIView(generics.RetrieveAPIView):
+    serializer_class = PetDetailSerializer
+
+    def get_object(self):
+        if self.kwargs.get('id'):
+            activity = Pet.objects.filter(
+                id=self.kwargs.get('id'), is_deleted=False)
+        else:
+            raise ValidationError("Campaign id was not passed in the url")
+        if activity.exists():
+            return activity[0]
+        else:
+            raise ValidationError("Campaign does not exist")
 
 
 class MyPetsRescueAPIView(generics.ListAPIView):

@@ -202,6 +202,21 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
+ACCOUNT_CONFIRM_EMAIL_ON_GET = True
+AWS_ACCESS_KEY_ID = 'AKIAUOOHDHZ7L4TMKOFY'
+AWS_SECRET_ACCESS_KEY = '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'
+AWS_STORAGE_BUCKET_NAME = 'adopt-back'
+# AWS_S3_ENDPOINT_URL = 'https://shortsqueeze.sgp1.digitaloceanspaces.com'
+# I enabled the CDN, so you get a custom domain. Use the end point in the AWS_S3_CUSTOM_DOMAIN setting. 
+# AWS_S3_CUSTOM_DOMAIN = 'shortsqueeze.sgp1.cdn.digitaloceanspaces.com/shortsqueeze.space'
+AWS_S3_CUSTOM_DOMAIN = f'{AWS_STORAGE_BUCKET_NAME}.s3.amazonaws.com'
+AWS_S3_OBJECT_PARAMETERS = {
+    'CacheControl': 'max-age=86400',
+}
+PUBLIC_MEDIA_LOCATION = 'media'
+MEDIA_URL = f'https://{AWS_S3_CUSTOM_DOMAIN}/{PUBLIC_MEDIA_LOCATION}/'
+DEFAULT_FILE_STORAGE = 'adopt.custom_storages.PublicMediaStorage'
+AWS_DEFAULT_ACL = 'public-read'
 
 # Channels
 ASGI_APPLICATION = 'adopt.asgi.application'

@@ -14,4 +14,5 @@ urlpatterns = [
     path('chatroom/<int:pk>/', ChatWithUserAPIView.as_view(), name='chatroom'),
     path('chatroom/message/<str:pk>/', AddMessageAPIView.as_view(), name='message_add'),
     path('question/', QuestionAPIView.as_view(), name='question'),
+    path('pet/<int:id>/', PetDetailAPIView.as_view(), name='pet_detail'),
 ]

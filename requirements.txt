@@ -13,6 +13,7 @@ sentencepiece
 tensorflow-hub
 pycryptodome
 Crypto
+# django-storages==1.11.1
 gunicorn
 channels
 dj-rest-auth
