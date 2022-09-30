@@ -18,24 +18,25 @@ class QuestionAPIView(APIView):
 
     def get(self, request):
         rescuer_questions = {
-            '1':{'question':'What species is it?', 'options':['Dog', 'Cat']},
-            '2':{'question':'What is the age of the pet', 'options':'number'},
-            '3':{'question':'Add 3-4 pictures', 'options':'images'},
-            '4':{'question':'Add a video', 'options':'video'},
-            '5':{'question':'Is the pet vaccinated?', 'options':['Yes', 'No']},
-            '6':{'question':'Is the pet dewormed?', 'options':['Yes', 'No']},
-            '7':{'question':'Pet Description', 'options':'text'},
+            '1':{'question':'What species is it?', 'options':['Dog', 'Cat'], 'type':'MCQ'},
+            '2':{'question':'What is the age of the pet', 'type':'number'},
+            '3':{'question':'Add 3-4 pictures', 'type':'images'},
+            '4':{'question':'Add a video', 'type':'video'},
+            '5':{'question':'Is the pet vaccinated?', 'options':['Yes', 'No'], 'type':'Boolean'},
+            '6':{'question':'Is the pet dewormed?', 'options':['Yes', 'No'], 'type':'Boolean'},
+            '7':{'question':'Pet Description', 'type':'text'},
         }
 
         adopter_questions = {
-            '1':{'question':'What is your Name?', 'options':'string'},
-            '2':{'question':'What is your Age?', 'options':'number'},
-            '3':{'question':'What is your Email?', 'options':'string'},
-            '4':{'question':'Does anyone in home have pet allergies?', 'options':['Yes', 'No']},
-            '5':{'question':'If you’re not home, is pet tied?', 'options':['Yes', 'No']},
-            '6':{'question':'Commitment ?', 'options':['Yes', 'No']},
-            '7':{'question':'How can you take care of the pet', 'options':'text'},
-            '8':{'question':'Where is dog?', 'options':['tied outside', 'tied indoors', 'loose inside', 'loose outside']},
+            '1':{'question':'What is your Name?', 'type':'string'},
+            '2':{'question':'What is your Age?', 'type':'number'},
+            '3':{'question':'What is your Email?', 'type':'string'},
+            '4':{'question':'Does anyone in home have pet allergies?', 'options':['Yes', 'No'], 'type':'Boolean'},
+            '5':{'question':'If you’re not home, is pet tied?', 'options':['Yes', 'No'], 'type':'Boolean'},
+            '6':{'question':'Commitment ?', 'options':['Yes', 'No'], 'type':'Boolean'},
+            '7':{'question':'How can you take care of the pet', 'type':'text'},
+            '8':{'question':'Where is dog?', 'options':['tied outside', 'tied indoors', 'loose inside', 'loose outside'],'type':'MCQ'},
+            '9':{'question':'Add 1-4 pictures', 'type':'images'},
         }
         job = self.request.query_params.get('job', None)
         if job == 'rescuer':
