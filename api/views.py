@@ -24,7 +24,7 @@ class QuestionAPIView(APIView):
             '4':{'question':'Add a video', 'type':'video'},
             '5':{'question':'Is the pet vaccinated?', 'options':['Yes', 'No'], 'type':'Boolean'},
             '6':{'question':'Is the pet dewormed?', 'options':['Yes', 'No'], 'type':'Boolean'},
-            '7':{'question':'Pet Description', 'type':'input'},
+            '7':{'question':'Pet Description', 'type':'description'},
         }
 
         adopter_questions = {
