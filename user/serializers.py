@@ -7,7 +7,7 @@ class ProfileSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Profile
-        fields = ('id', 'user', 'job', 'created_at', 'age', 'name', 'email', 'photo', 'video', 'extra_data')
+        fields = ('id', 'user', 'job', 'created_at', 'age', 'name', 'email', 'photo', 'extra_data')
         read_only_fields = ('id', 'user', 'created_at', 'photo')
 
     def get_photo(self, instance):
