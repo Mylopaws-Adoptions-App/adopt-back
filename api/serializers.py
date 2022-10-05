@@ -9,11 +9,10 @@ class PetTypeSerializer(serializers.ModelSerializer):
         fields = ('id', 'name')
 
 class PetListSerializer(serializers.ModelSerializer):
-    pet_type = serializers.CharField(source='pet_type.name')
 
     class Meta:
         model = Pet
-        fields = ('id', 'name', 'age', 'pet_type', 'breed', 'description', 'video', 'description', 'is_vacc', 'is_dewormed', 'extra_data')
+        fields = ('id', 'name', 'breed', 'video', 'data')
         read_only_fields = ('id', 'rescuer', 'owner')
 
     def save(self, validated_data):
@@ -21,11 +20,6 @@ class PetListSerializer(serializers.ModelSerializer):
 
     def create2(self, data):
         data = data.copy()
-        pet_type = PetType.objects.filter(name=data['pet_type']).first()
-        data.pop('pet_type')
-        age = int(data['age'])
-        data.pop('age')
-        print(data)
         photos = data.getlist('photo')
         data.pop('photo')
         video = data.getlist('video')[0]
@@ -36,7 +30,7 @@ class PetListSerializer(serializers.ModelSerializer):
             if key != 'photo' or key != 'video':
                 data[key] = data.get(key)[0]    
         print(data)
-        pet = Pet.objects.create(**data, age=age, pet_type=pet_type, rescuer=self.context['request'].user)
+        pet = Pet.objects.create(**data, rescuer=self.context['request'].user)
         pet.video = video
         photolist = []
         if len(photos) > 4 or len(photos) < 3:
@@ -48,13 +42,12 @@ class PetListSerializer(serializers.ModelSerializer):
         return pet
 
 class PetDetailSerializer(serializers.ModelSerializer):
-    pet_type = serializers.CharField(source='pet_type.name')
     rescuer = serializers.CharField(source='rescuer.username', read_only=True)
     photo = serializers.SerializerMethodField()
 
     class Meta:
         model = Pet
-        fields = ('id', 'name', 'age', 'rescuer', 'pet_type', 'breed', 'description', 'owner', 'photo', 'video', 'is_vacc', 'is_dewormed', 'extra_data')
+        fields = ('id', 'name', 'rescuer', 'owner', 'photo', 'video', 'data')
         read_only_fields = ('id', 'rescuer', 'owner')
 
     def save(self, validated_data):

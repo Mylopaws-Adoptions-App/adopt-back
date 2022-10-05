@@ -17,17 +17,11 @@ class PetImage(models.Model):
 
 class Pet(models.Model):
     name = models.CharField(max_length=50)
-    age = models.IntegerField()
     rescued_at = models.DateTimeField(auto_now_add=True)
     bought_at = models.DateTimeField(null=True, blank=True)
     rescuer = models.ForeignKey(User, on_delete=models.CASCADE, related_name='rescued_pets')
     owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name='adopted_pets', null=True, blank=True)
-    pet_type = models.ForeignKey(PetType, on_delete=models.CASCADE)
-    breed = models.CharField(max_length=50, null=True, blank=True)
-    description = models.CharField(max_length=500)
     photo = models.ManyToManyField(PetImage, related_name='pet_photo')
     video = models.FileField(upload_to='videos/', null=True, blank=True)
-    is_vacc = models.BooleanField(default=False)
-    is_dewormed = models.BooleanField(default=False)
-    extra_data = models.JSONField(null=True, blank=True)
+    data = models.JSONField(null=True, blank=True)
     is_deleted = models.BooleanField(default=False)
