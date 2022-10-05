@@ -25,10 +25,7 @@ class PetListSerializer(serializers.ModelSerializer):
         video = data.getlist('video')[0]
         data.pop('video')
         print(data, photos, video)
-        data = data.dict()
-        for key in data:
-            if key != 'photo' or key != 'video':
-                data[key] = data.get(key)[0]    
+        data = data.dict()   
         print(data)
         pet = Pet.objects.create(**data, rescuer=self.context['request'].user)
         pet.video = video
