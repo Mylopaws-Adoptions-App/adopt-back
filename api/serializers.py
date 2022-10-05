@@ -12,7 +12,7 @@ class PetListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Pet
-        fields = ('id', 'name', 'breed', 'video', 'data')
+        fields = ('id', 'name', 'video', 'data')
         read_only_fields = ('id', 'rescuer', 'owner')
 
     def save(self, validated_data):
