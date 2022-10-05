@@ -32,7 +32,7 @@ class QuestionAPIView(APIView):
             '2':{'question':'What is your Age?', 'type':'number'},
             '3':{'question':'What is your Email?', 'type':'input'},
             '4':{'question':'Does anyone in home have pet allergies?', 'options':['Yes', 'No'], 'type':'Boolean'},
-            '5':{'question':'If you’re not home, is pet tied?', 'options':['Yes', 'No'], 'type':'Boolean'},
+            '5':{'question':'If you are not home, is pet tied?', 'options':['Yes', 'No'], 'type':'Boolean'},
             '6':{'question':'Commitment ?', 'options':['Yes', 'No'], 'type':'Boolean'},
             '7':{'question':'How can you take care of the pet', 'type':'input'},
             '8':{'question':'Where is dog?', 'options':['tied outside', 'tied indoors', 'loose inside', 'loose outside'],'type':'MCQ'},
