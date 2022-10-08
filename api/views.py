@@ -1,5 +1,6 @@
 from django.shortcuts import render
 from .models import Pet, PetType
+from chat.models import Chatroom
 from .serializers import PetListSerializer, PetDetailSerializer, PetTypeSerializer
 from rest_framework import generics
 from django.forms import ValidationError
@@ -57,7 +58,7 @@ class PetListAPIView(generics.ListCreateAPIView):
     serializer_class = PetListSerializer
 
     def get_queryset(self):
-        queryset = Pet.objects.filter(owner=None)
+        queryset = Pet.objects.filter(adopted=False)
         type = self.request.query_params.get('type', None)
         if type is not None:
             queryset = queryset.filter(pet_type__name=type)
@@ -76,7 +77,7 @@ class PetDetailAPIView(generics.RetrieveAPIView):
     def get_object(self):
         if self.kwargs.get('id'):
             activity = Pet.objects.filter(
-                id=self.kwargs.get('id'), is_deleted=False)
+                id=self.kwargs.get('id'), is_deleted=False, adopted=False)
         else:
             raise ValidationError("Campaign id was not passed in the url")
         if activity.exists():
@@ -101,7 +102,52 @@ class MyPetsOwnerAPIView(generics.ListAPIView):
 class PetAddOwnerAPIVIew(APIView):
 
     def post(self, request, pk):
-        pet = Pet.objects.get(id=pk)
-        pet.owner = User.objects.get(id=request.data['owner'], profile__job="Owner")
+        pet = Pet.objects.get(id=pk, rescuer=request.user)
+        pet.owner = User.objects.filter(id=request.data['owner'], profile__job="Owner").exclude(id=request.user.id).first()
+        pet.save()
+        if not pet.owner:
+            return Response({"error": "User does not exist or is not an owner"}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({"message": "Pet adoption underway"}, status=status.HTTP_200_OK)
+
+
+class PetAdoptOwnerAPIVIew(APIView):
+
+    def post(self, request, pk):
+        pet = Pet.objects.get(id=pk, owner=request.user, adopted=False)
+        pet.adopted = True
         pet.save()
         return Response({"message": "Pet adopted successfully"}, status=status.HTTP_200_OK)
+
+
+class PetRemoveOwnerAPIVIew(APIView):
+
+    def post(self, request, pk):
+        pet = Pet.objects.filter(id=pk, owner=request.user, adopted=False).first()
+        if not pet:
+            return Response({"error": "Pet does not exist or is already adopted"}, status=status.HTTP_400_BAD_REQUEST)
+        pet.owner = None
+        pet.adopted = False
+        pet.save()
+        return Response({"message": "Pet adoption cancelled"}, status=status.HTTP_200_OK)
+
+
+class AddSwipeAPIView(APIView):
+
+    def post(self, request, pk):
+
+        profile = User.objects.get(id=pk).profile
+        if profile == request.user.profile:
+            return Response({"message": "You cannot swipe yourself"}, status=status.HTTP_400_BAD_REQUEST)
+        if profile.job == request.user.profile.job:
+            return Response({"message": "You cannot swipe on your own Type"}, status=status.HTTP_400_BAD_REQUEST)
+        request.user.profile.swipes.others.add(profile)
+        if profile.swipes.others.filter(id=request.user.profile.id).exists():
+            chatroom = Chatroom.objects.filter(users__id=request.user.id).filter(users__id=profile.user.id).first()
+            if not chatroom:
+                chatroom = Chatroom.objects.create()
+                chatroom.users.add(request.user, profile.user)
+            return Response({"message":"Person Matched", "chatroom":chatroom.static_id}, status=status.HTTP_200_OK)
+        return Response({"message":"Person Swiped"}, status=status.HTTP_200_OK)
+
+
+

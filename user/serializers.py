@@ -4,11 +4,15 @@ from dj_rest_auth.models import TokenModel
 
 class ProfileSerializer(serializers.ModelSerializer):
     photo = serializers.SerializerMethodField(read_only=True)
+    username = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
         model = Profile
-        fields = ('id', 'user', 'job', 'created_at', 'photo', 'data')
-        read_only_fields = ('id', 'user', 'created_at', 'photo')
+        fields = ('id', 'username', 'user', 'job', 'created_at', 'photo', 'data')
+        read_only_fields = ('id', 'user', 'created_at', 'photo', 'usename')
+
+    def get_username(selq, instance):
+        return instance.user.username
 
     def get_photo(self, instance):
         images = instance.photo.all()

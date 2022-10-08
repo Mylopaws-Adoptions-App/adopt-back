@@ -18,10 +18,12 @@ class PetImage(models.Model):
 class Pet(models.Model):
     name = models.CharField(max_length=50)
     rescued_at = models.DateTimeField(auto_now_add=True)
+    pet_type = models.ForeignKey(PetType, related_name='pets', on_delete=models.CASCADE, null=True)
     bought_at = models.DateTimeField(null=True, blank=True)
     rescuer = models.ForeignKey(User, on_delete=models.CASCADE, related_name='rescued_pets')
     owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name='adopted_pets', null=True, blank=True)
     photo = models.ManyToManyField(PetImage, related_name='pet_photo')
     video = models.FileField(upload_to='videos/', null=True, blank=True)
     data = models.JSONField(null=True, blank=True)
+    adopted = models.BooleanField(default=False)
     is_deleted = models.BooleanField(default=False)

@@ -27,7 +27,7 @@ class TokenAuthMiddleware(BaseMiddleware):
             try:
                 token_name, token_key = headers[b'authorization'].decode(
                 ).split()
-                if not token_name == 'Token':
+                if not token_name == 'token':
                     token_key = None
             except ValueError:
                 token_key = None

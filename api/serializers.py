@@ -1,6 +1,7 @@
 from xml.dom import ValidationErr
 from rest_framework import serializers
 from .models import PetImage, PetType, Pet
+import json
 
 class PetTypeSerializer(serializers.ModelSerializer):
 
@@ -28,6 +29,12 @@ class PetListSerializer(serializers.ModelSerializer):
         data = data.dict()   
         print(data)
         pet = Pet.objects.create(**data, rescuer=self.context['request'].user)
+        try:
+            extra = data['data']
+            extra = json.loads(extra)
+            pet.pet_type = PetType.objects.get(name=extra["1"]['answer'])
+        except Exception as e:
+            print(e)
         pet.video = video
         photolist = []
         if len(photos) > 4 or len(photos) < 3:

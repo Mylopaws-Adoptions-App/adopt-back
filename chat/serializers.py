@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from user.serializers import ProfileSerializer
 from .models import Message, Chatroom
 
 class MessageSerializer(serializers.ModelSerializer):
@@ -12,14 +13,16 @@ class MessageSerializer(serializers.ModelSerializer):
 class ChatrooomListSerializer(serializers.ModelSerializer):
     # messages = serializers.SerializerMethodField()
     last_message = serializers.SerializerMethodField()
+    user = serializers.SerializerMethodField()
 
     class Meta:
         model = Chatroom
-        fields = ('id', 'users', 'created_at', 'other_user', 'last_message')
+        fields = ('id', 'user', 'created_at', 'last_message')
 
-    def get_other_user(self, obj):
-       user = obj.users.exclude(id = self.context['request'].user.id).first()        
-       return user.username
+    def get_user(self, obj):
+        user = obj.users.exclude(id = self.context['request'].user.id).first()        
+        return ProfileSerializer(user.profile).data
+       
 
     def get_last_message(self, obj):
         message = Message.objects.filter(chatroom=obj).first()
@@ -33,11 +36,16 @@ class ChatrooomListSerializer(serializers.ModelSerializer):
 
 class ChatrooomSerializer(serializers.ModelSerializer):
     messages = serializers.SerializerMethodField()
+    user = serializers.SerializerMethodField()
 
     class Meta:
         model = Chatroom
-        fields = ('id', 'users', 'created_at', 'messages')
+        fields = ('id', 'user', 'created_at', 'messages')
 
     def get_messages(self, obj):
         messages = obj.messages.all()
         return MessageSerializer(messages, many=True).data
+
+    def get_user(self, obj):
+        user = obj.users.exclude(id = self.context['request'].user.id).first()        
+        return ProfileSerializer(user.profile).data

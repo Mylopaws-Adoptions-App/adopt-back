@@ -6,20 +6,24 @@ from rest_framework.response import Response
 from rest_framework import generics
 from django.contrib.auth import get_user_model
 from .models import Chatroom, Message
-from .serializers import ChatrooomSerializer, MessageSerializer
+from .serializers import ChatrooomSerializer, MessageSerializer, ChatrooomListSerializer
 
-class ChatWithUserAPIView(APIView):
 
-    def post(self, request, pk):
-        user = get_user_model().objects.get(id=pk)
-        chatroom = Chatroom.objects.filter(users=request.user).filter(users=user)
-        if not chatroom.exists():
-            chatroom = Chatroom.objects.create()
-            chatroom.users.add(request.user, user)
-            # chatroom.users.add(user)
-        else:
-            chatroom = chatroom.first()
-        return Response(ChatrooomSerializer(chatroom).data)
+
+class ChatRoomDetailAPIView(generics.RetrieveAPIView):
+    serializer_class = ChatrooomSerializer
+    queryset = Chatroom.objects.all()
+
+    def get_object(self):
+        return Chatroom.objects.filter(users__id=self.request.user.id).filter(static_id=self.kwargs['chatroom_id']).first()
+
+
+class ChatRoomListAPIView(generics.ListAPIView):
+    serializer_class = ChatrooomListSerializer
+    queryset = Chatroom.objects.all()
+
+    def get_queryset(self):
+        return Chatroom.objects.filter(users__id=self.request.user.id)
 
 
 class AddMessageAPIView(APIView):
