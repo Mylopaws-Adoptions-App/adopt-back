@@ -1,10 +1,12 @@
 from django.shortcuts import render
 from .models import Pet, PetType
+from user.models import Profile
 from chat.models import Chatroom
 from .serializers import PetListSerializer, PetDetailSerializer, PetTypeSerializer
 from rest_framework import generics
 from django.forms import ValidationError
 from rest_framework import status
+from user.serializers import ProfileSerializer
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework import status
@@ -51,6 +53,18 @@ class QuestionAPIView(APIView):
 class PetTypeAPIView(generics.ListAPIView):
     queryset = PetType.objects.all()
     serializer_class = PetTypeSerializer
+
+class OwnerListAPIView(generics.ListAPIView):
+    serializer_class = ProfileSerializer
+
+    def get_queryset(self):
+        return Profile.objects.filter(job="Owner")
+    
+    def get(self, request, *args, **kwargs):
+
+        if request.user.profile.job != "Rescuer":
+            return Response("You need to be an rescuer", status=status.HTTP_400_BAD_REQUEST)
+        return self.list(request, *args, **kwargs)
 
 
 class PetListAPIView(generics.ListCreateAPIView):
