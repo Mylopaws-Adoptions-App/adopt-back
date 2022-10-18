@@ -1,4 +1,5 @@
 from xml.dom import ValidationErr
+import json
 from rest_framework import serializers
 from .models import PetImage, PetType, Pet
 import json
@@ -10,11 +11,15 @@ class PetTypeSerializer(serializers.ModelSerializer):
         fields = ('id', 'name')
 
 class PetListSerializer(serializers.ModelSerializer):
+    data = serializers.SerializerMethodField()
 
     class Meta:
         model = Pet
         fields = ('id', 'name', 'video', 'data', 'rescuer')
         read_only_fields = ('id', 'rescuer', 'owner')
+
+    def get_data(self, obj):
+        return json.loads(obj.data)
 
     def save(self, validated_data):
         return Pet.objects.create(**validated_data, rescuer=self.context['request'].user)
@@ -48,11 +53,15 @@ class PetListSerializer(serializers.ModelSerializer):
 class PetDetailSerializer(serializers.ModelSerializer):
     rescuer = serializers.CharField(source='rescuer.username', read_only=True)
     photo = serializers.SerializerMethodField()
+    data = serializers.SerializerMethodField()
 
     class Meta:
         model = Pet
         fields = ('id', 'name', 'rescuer', 'owner', 'photo', 'video', 'data')
         read_only_fields = ('id', 'rescuer', 'owner')
+
+    def get_data(self, obj):
+        return json.loads(obj.data)
 
     def save(self, validated_data):
         return Pet.objects.create(**validated_data, rescuer=self.context['request'].user)
