@@ -20,7 +20,8 @@ class PetListSerializer(serializers.ModelSerializer):
         read_only_fields = ('id', 'rescuer', 'owner')
 
     def get_data(self, obj):
-        return json.loads(obj.data)
+        if obj.data:
+            return json.loads(obj.data)
 
     def get_photo(self, instance):
         images = instance.photo.all()
@@ -69,7 +70,8 @@ class PetDetailSerializer(serializers.ModelSerializer):
         read_only_fields = ('id', 'rescuer', 'owner')
 
     def get_data(self, obj):
-        return json.loads(obj.data)
+        if obj.data:
+            return json.loads(obj.data)
 
     def save(self, validated_data):
         return Pet.objects.create(**validated_data, rescuer=self.context['request'].user)
