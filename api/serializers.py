@@ -12,14 +12,22 @@ class PetTypeSerializer(serializers.ModelSerializer):
 
 class PetListSerializer(serializers.ModelSerializer):
     data = serializers.SerializerMethodField()
+    photo = serializers.SerializerMethodField()
 
     class Meta:
         model = Pet
-        fields = ('id', 'name', 'video', 'data', 'rescuer')
+        fields = ('id', 'name', 'video', 'data', 'rescuer', 'photo')
         read_only_fields = ('id', 'rescuer', 'owner')
 
     def get_data(self, obj):
         return json.loads(obj.data)
+
+    def get_photo(self, instance):
+        images = instance.photo.all()
+        links = []
+        for image in images:
+            links.append({"path": image.image.url, "id": image.id})
+        return links
 
     def save(self, validated_data):
         return Pet.objects.create(**validated_data, rescuer=self.context['request'].user)
