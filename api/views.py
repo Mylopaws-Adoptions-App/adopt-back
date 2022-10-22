@@ -183,9 +183,9 @@ class AddSwipePetAPIView(APIView):
         profile = pet.rescuer.profile
         if profile.swipes.others.filter(id=request.user.profile.id).exists():
             chatroom = Chatroom.objects.filter(users__id=request.user.id).filter(users__id=profile.user.id).first()
-            pets = request.user.rescued_pets.filter(swipes__id=profile.id)
+            pets = pet.rescuer.rescued_pets.filter(swipes__id=request.user.profile.id)
             if not chatroom:
                 chatroom = Chatroom.objects.create()
                 chatroom.users.add(request.user, profile.user)
-            return Response({"message":"Pet Matched", "chatroom":chatroom.static_id, "pets":PetListSerializer(pets, many=True)}, status=status.HTTP_200_OK)
+            return Response({"message":"Pet Matched", "chatroom":chatroom.static_id, "pets":PetListSerializer(pets, many=True).data}, status=status.HTTP_200_OK)
         return Response({"message":"Pet Swiped"}, status=status.HTTP_200_OK)
