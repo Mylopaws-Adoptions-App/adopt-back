@@ -22,3 +22,6 @@ class Profile(models.Model):
 class Swipes(models.Model):
     profile = models.OneToOneField(Profile, on_delete=models.CASCADE, related_name='swipes')
     others = models.ManyToManyField(Profile, blank=True, related_name="swipes_others")
+
+    def __str__(self):
+        return self.profile.user.username

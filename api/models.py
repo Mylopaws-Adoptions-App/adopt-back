@@ -2,6 +2,7 @@ from django.db import models
 from django.contrib.auth import get_user_model
 from django.contrib.postgres.fields import ArrayField
 # Create your models here.
+from user.models import Profile
 User = get_user_model()
 
 class PetType(models.Model):
@@ -27,3 +28,4 @@ class Pet(models.Model):
     data = models.JSONField(null=True, blank=True)
     adopted = models.BooleanField(default=False)
     is_deleted = models.BooleanField(default=False)
+    swipes = models.ManyToManyField(Profile, blank=True)

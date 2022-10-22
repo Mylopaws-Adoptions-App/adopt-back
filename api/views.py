@@ -145,23 +145,47 @@ class PetRemoveOwnerAPIVIew(APIView):
         return Response({"message": "Pet adoption cancelled"}, status=status.HTTP_200_OK)
 
 
-class AddSwipeAPIView(APIView):
+class AddSwipeOwnerAPIView(APIView):
 
     def post(self, request, pk):
 
-        profile = User.objects.get(id=pk).profile
+        user:User = User.objects.get(id=pk)
+        profile = user.profile
         if profile == request.user.profile:
             return Response({"message": "You cannot swipe yourself"}, status=status.HTTP_400_BAD_REQUEST)
-        if profile.job == request.user.profile.job:
-            return Response({"message": "You cannot swipe on your own Type"}, status=status.HTTP_400_BAD_REQUEST)
-        request.user.profile.swipes.others.add(profile)
-        if profile.swipes.others.filter(id=request.user.profile.id).exists():
+        if request.user.profile.job != "Rescuer":
+            return Response({"message": "Only Rescuer can swipe Owners"}, status=status.HTTP_400_BAD_REQUEST)
+        if profile.job != "Owner":
+            return Response({"message": "You can only swipe Owners"}, status=status.HTTP_400_BAD_REQUEST)
+        profile.swipes.others.add(request.user.profile)
+        pets = request.user.rescued_pets.filter(swipes__id=user.profile.id)
+        if pets.exists():
             chatroom = Chatroom.objects.filter(users__id=request.user.id).filter(users__id=profile.user.id).first()
             if not chatroom:
                 chatroom = Chatroom.objects.create()
                 chatroom.users.add(request.user, profile.user)
-            return Response({"message":"Person Matched", "chatroom":chatroom.static_id}, status=status.HTTP_200_OK)
+            return Response({"message":"Person Matched", "chatroom":chatroom.static_id, "pets":PetListSerializer(pets, many=True).data}, status=status.HTTP_200_OK)
         return Response({"message":"Person Swiped"}, status=status.HTTP_200_OK)
 
 
 
+
+class AddSwipePetAPIView(APIView):
+
+    def post(self, request, pk):
+        pet:Pet = Pet.objects.filter(id=pk, adopted=False, is_deleted=False).first()
+        if not pet:
+            return Response("No such pet exists", status=status.HTTP_404_NOT_FOUND)
+        profile = request.user.profile
+        if profile.job != "Owner":
+            return Response({"message": "You can only swipe Owners not pets"}, status=status.HTTP_400_BAD_REQUEST)
+        pet.swipes.add(profile)
+        profile = pet.rescuer.profile
+        if profile.swipes.others.filter(id=request.user.profile.id).exists():
+            chatroom = Chatroom.objects.filter(users__id=request.user.id).filter(users__id=profile.user.id).first()
+            pets = request.user.rescued_pets.filter(swipes__id=profile.id)
+            if not chatroom:
+                chatroom = Chatroom.objects.create()
+                chatroom.users.add(request.user, profile.user)
+            return Response({"message":"Pet Matched", "chatroom":chatroom.static_id, "pets":PetListSerializer(pets, many=True)}, status=status.HTTP_200_OK)
+        return Response({"message":"Pet Swiped"}, status=status.HTTP_200_OK)
