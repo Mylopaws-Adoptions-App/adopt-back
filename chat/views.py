@@ -31,7 +31,7 @@ class AddMessageAPIView(APIView):
     def post(self, request, pk):
         chatroom = Chatroom.objects.get(static_id=pk)
         message = Message.objects.create(
-            user=request.user, chatroom=chatroom, text=request.data['text'])
+            user=request.user, chatroom=chatroom, text=request.data.get('text'), image=request.data.get('image'))
         channel_layer = get_channel_layer()
         async_to_sync(channel_layer.group_send)(str(chatroom.static_id), {
             'type': 'get_message',

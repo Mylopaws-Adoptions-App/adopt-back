@@ -25,7 +25,8 @@ class Message(models.Model):
     static_id = models.UUIDField(
         max_length=48, unique=True, default=uuid.uuid4, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
-    text = models.TextField()
+    text = models.TextField(null=True, blank=True)
+    image = models.ImageField(null=True, blank=True)
     user = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name="messages")
     chatroom = models.ForeignKey(

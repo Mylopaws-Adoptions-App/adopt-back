@@ -7,7 +7,7 @@ class MessageSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Message
-        fields = ('id', 'user', 'text', 'created_at')
+        fields = ('id', 'user', 'text', 'created_at', 'image')
 
 
 class ChatrooomListSerializer(serializers.ModelSerializer):
@@ -17,7 +17,7 @@ class ChatrooomListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Chatroom
-        fields = ('id', 'user', 'created_at', 'last_message')
+        fields = ('id', 'user', 'created_at', 'last_message', 'static_id')
 
     def get_user(self, obj):
         user = obj.users.exclude(id = self.context['request'].user.id).first()        

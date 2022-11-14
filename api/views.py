@@ -1,5 +1,7 @@
 from django.shortcuts import render
 from .models import Pet, PetType
+import os
+from django.core.files import File
 from user.models import Profile
 from chat.models import Chatroom
 from .serializers import PetListSerializer, PetDetailSerializer, PetTypeSerializer
@@ -167,6 +169,22 @@ class AddSwipeOwnerAPIView(APIView):
             return Response({"message":"Person Matched", "chatroom":chatroom.static_id, "pets":PetListSerializer(pets, many=True).data}, status=status.HTTP_200_OK)
         return Response({"message":"Person Swiped"}, status=status.HTTP_200_OK)
 
+
+class TestClassAPIView(APIView):
+    permission_classes = []
+    authentication_classes = []
+
+    def post(self, request):
+        print(request.FILES)
+        folder = 'c:\\Users\\siddharth\\Desktop\\'
+        file_name = 'albert.txt'
+        file_path = os.path.join(folder, file_name)
+        if not os.path.isdir(folder):
+            os.mkdir(folder)
+        f = request.FILES['file']
+        model_file = File(f)
+        model_file.save('path/to/wherever.ext', f.readlines(), True)
+        return Response({"message": "success"}, status=status.HTTP_200_OK)
 
 
 
