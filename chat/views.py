@@ -15,6 +15,7 @@ class ChatRoomDetailAPIView(generics.RetrieveAPIView):
     queryset = Chatroom.objects.all()
 
     def get_object(self):
+        print(self.kwargs['chatroom_id'], self.GET['chatroom_id'])
         return Chatroom.objects.filter(users__id=self.request.user.id).filter(static_id=self.kwargs['chatroom_id']).first()
 
 
