@@ -157,6 +157,7 @@ class AddSwipeOwnerAPIView(APIView):
             return Response({"message": "You cannot swipe yourself"}, status=status.HTTP_400_BAD_REQUEST)
         if request.user.profile.job != "Rescuer":
             return Response({"message": "Only Rescuer can swipe Owners"}, status=status.HTTP_400_BAD_REQUEST)
+        print(profile.job, "test", request.user.profile.job)
         if profile.job != "Owner":
             return Response({"message": "You can only swipe Owners"}, status=status.HTTP_400_BAD_REQUEST)
         profile.swipes.others.add(request.user.profile)
