@@ -171,24 +171,6 @@ class AddSwipeOwnerAPIView(APIView):
         return Response({"message":"Person Swiped"}, status=status.HTTP_200_OK)
 
 
-class TestClassAPIView(APIView):
-    permission_classes = []
-    authentication_classes = []
-
-    def post(self, request):
-        print(request.FILES)
-        folder = 'c:\\Users\\siddharth\\Desktop\\'
-        file_name = 'albert.txt'
-        file_path = os.path.join(folder, file_name)
-        if not os.path.isdir(folder):
-            os.mkdir(folder)
-        f = request.FILES['file']
-        model_file = File(f)
-        model_file.save('path/to/wherever.ext', f.readlines(), True)
-        return Response({"message": "success"}, status=status.HTTP_200_OK)
-
-
-
 class AddSwipePetAPIView(APIView):
 
     def post(self, request, pk):
@@ -208,3 +190,18 @@ class AddSwipePetAPIView(APIView):
                 chatroom.users.add(request.user, profile.user)
             return Response({"message":"Pet Matched", "chatroom":chatroom.static_id, "pets":PetListSerializer(pets, many=True).data}, status=status.HTTP_200_OK)
         return Response({"message":"Pet Swiped"}, status=status.HTTP_200_OK)
+class TestClassAPIView(APIView):
+    permission_classes = []
+    authentication_classes = []
+
+    def post(self, request):
+        print(request.FILES)
+        folder = 'c:\\Users\\siddharth\\Desktop\\'
+        file_name = 'albert.txt'
+        file_path = os.path.join(folder, file_name)
+        if not os.path.isdir(folder):
+            os.mkdir(folder)
+        f = request.FILES['file']
+        model_file = File(f)
+        model_file.save('path/to/wherever.ext', f.readlines(), True)
+        return Response({"message": "success"}, status=status.HTTP_200_OK)
