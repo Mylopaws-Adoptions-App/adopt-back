@@ -182,7 +182,7 @@ class AddSwipePetAPIView(APIView):
             return Response({"message": "You can only swipe Owners not pets"}, status=status.HTTP_400_BAD_REQUEST)
         pet.swipes.add(profile)
         profile = pet.rescuer.profile
-        if profile.swipes.others.filter(id=request.user.profile.id).exists():
+        if request.user.profile.swipes.others.filter(id=profile.id).exists():
             chatroom = Chatroom.objects.filter(users__id=request.user.id).filter(users__id=profile.user.id).first()
             pets = pet.rescuer.rescued_pets.filter(swipes__id=request.user.profile.id)
             if not chatroom:
