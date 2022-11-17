@@ -39,16 +39,14 @@ class PetListSerializer(serializers.ModelSerializer):
         data.pop('photo')
         video = data.getlist('video')[0]
         data.pop('video')
-        print(data, photos, video)
         data = data.dict()   
-        print(data)
         pet = Pet.objects.create(**data, rescuer=self.context['request'].user)
         try:
-            extra = data['data']
-            extra = json.loads(extra)
-            pet.pet_type = PetType.objects.get(name=extra["1"]['answer'])
+            import json
+            extra = json.loads(data['data'])
+            pet.pet_type = PetType.objects.get(name=extra["q1"]['answer'])
         except Exception as e:
-            print(e)
+            print(e, "error")
         pet.video = video
         photolist = []
         if len(photos) > 4 or len(photos) < 3:
