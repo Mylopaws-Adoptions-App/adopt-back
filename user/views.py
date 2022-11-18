@@ -24,8 +24,10 @@ class UpdateProfileAPIVIew(generics.UpdateAPIView):
         photos = self.request.data.getlist('photo')   
         if len(photos) > 4 or len(photos) < 1:
             raise Exception('Photos must be 1 to 4')
+        self.request.user.profile.data = self.request.data.get('data')
         for photo in photos:
             photolist.append(UserImage.objects.create(image=photo))
         print(self.request.user.profile.data)
+        self.request.user.profile.save()
         self.request.user.profile.photo.set(photolist)
 
