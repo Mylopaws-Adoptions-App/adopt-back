@@ -18,7 +18,6 @@ class UpdateProfileAPIVIew(generics.UpdateAPIView):
         return Profile.objects.get_or_create(user=self.request.user)[0]
 
     def perform_update(self, serializer):
-        print(self.request.data)
         serializer.save(user=self.request.user)
         photolist = []
         photos = self.request.data.getlist('photo')   
@@ -27,7 +26,6 @@ class UpdateProfileAPIVIew(generics.UpdateAPIView):
         self.request.user.profile.data = self.request.data.get('data')
         for photo in photos:
             photolist.append(UserImage.objects.create(image=photo))
-        print(self.request.user.profile.data)
         self.request.user.profile.save()
         self.request.user.profile.photo.set(photolist)
 
