@@ -13,11 +13,11 @@ class PetTypeSerializer(serializers.ModelSerializer):
 class PetListSerializer(serializers.ModelSerializer):
     data = serializers.SerializerMethodField()
     photo = serializers.SerializerMethodField()
-    pet_type = serializers.CharField(source='pet_type.name')
+    # pet_type = serializers.CharField(source='pet_type.name')
 
     class Meta:
         model = Pet
-        fields = ('id', 'name', 'pet_type', 'video', 'data', 'rescuer', 'photo')
+        fields = ('id', 'name', 'video', 'data', 'rescuer', 'photo')
         read_only_fields = ('id', 'rescuer', 'owner')
 
     def get_data(self, obj):
