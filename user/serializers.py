@@ -1,10 +1,12 @@
 from rest_framework import serializers
 from .models import Profile
 from dj_rest_auth.models import TokenModel
+import json
 
 class ProfileSerializer(serializers.ModelSerializer):
     photo = serializers.SerializerMethodField(read_only=True)
     username = serializers.SerializerMethodField(read_only=True)
+    data = serializers.SerializerMethodField()
 
     class Meta:
         model = Profile
@@ -13,6 +15,11 @@ class ProfileSerializer(serializers.ModelSerializer):
 
     def get_username(selq, instance):
         return instance.user.username
+
+    def get_data(self, obj):
+        if obj.data:
+            return json.loads(obj.data)
+
 
     def get_photo(self, instance):
         images = instance.photo.all()
