@@ -13,10 +13,11 @@ class PetTypeSerializer(serializers.ModelSerializer):
 class PetListSerializer(serializers.ModelSerializer):
     data = serializers.SerializerMethodField()
     photo = serializers.SerializerMethodField()
+    pet_type = serializers.CharField(source='pet_type.name')
 
     class Meta:
         model = Pet
-        fields = ('id', 'name', 'video', 'data', 'rescuer', 'photo')
+        fields = ('id', 'name', 'pet_type', 'video', 'data', 'rescuer', 'photo')
         read_only_fields = ('id', 'rescuer', 'owner')
 
     def get_data(self, obj):
@@ -45,6 +46,8 @@ class PetListSerializer(serializers.ModelSerializer):
             import json
             extra = json.loads(data['data'])
             pet.pet_type = PetType.objects.get(name=extra["q1"]['answer'])
+            if not pet.pet_type:
+                pet.pet_type = PetType.objects.get_or_create(name="Other")[0]
         except Exception as e:
             print(e, "error")
         pet.video = video
