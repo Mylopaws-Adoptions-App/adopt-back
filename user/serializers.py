@@ -17,8 +17,10 @@ class ProfileSerializer(serializers.ModelSerializer):
         return instance.user.username
 
     def get_data(self, obj):
-        if obj.data:
+        if obj.data and isinstance(obj.data, str):
             return json.loads(obj.data)
+        elif obj.data:
+            return obj.data
 
 
     def get_photo(self, instance):
