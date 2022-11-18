@@ -45,7 +45,7 @@ class PetListSerializer(serializers.ModelSerializer):
         try:
             import json
             extra = json.loads(data['data'])
-            pet.pet_type = PetType.objects.get(name=extra["q1"]['answer'])
+            pet.pet_type = PetType.objects.get(name=extra["1"]['answer'])
             if not pet.pet_type:
                 pet.pet_type = PetType.objects.get_or_create(name="Other")[0]
         except Exception as e:

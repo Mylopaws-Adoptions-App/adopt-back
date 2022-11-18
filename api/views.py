@@ -24,12 +24,13 @@ class QuestionAPIView(APIView):
     def get(self, request):
         rescuer_questions = {
             '1':{'question':'What species is it?', 'options':['Dog', 'Cat'], 'type':'MCQ'},
-            '2':{'question':'What is the age of the pet', 'type':'number'},
-            '3':{'question':'Add 3-4 pictures', 'type':'images'},
-            '4':{'question':'Add a video', 'type':'video'},
-            '5':{'question':'Is the pet vaccinated?', 'options':['Yes', 'No'], 'type':'Boolean'},
-            '6':{'question':'Is the pet dewormed?', 'options':['Yes', 'No'], 'type':'Boolean'},
-            '7':{'question':'Pet Description', 'type':'description'},
+            '2':{'question':'What is the name of your pet', 'type':'input'},
+            '3':{'question':'What is the age of the pet', 'type':'number'},
+            '4':{'question':'Add 3-4 pictures', 'type':'images'},
+            '5':{'question':'Add a video', 'type':'video'},
+            '6':{'question':'Is the pet vaccinated?', 'options':['Yes', 'No'], 'type':'Boolean'},
+            '7':{'question':'Is the pet dewormed?', 'options':['Yes', 'No'], 'type':'Boolean'},
+            '8':{'question':'Pet Description', 'type':'description'},
         }
 
         adopter_questions = {
