@@ -11,7 +11,7 @@ class GoogleLogin(SocialLoginView):
     adapter_class = GoogleOAuth2Adapter
 
 
-class UpdateProfileAPIVIew(generics.UpdateAPIView):
+class UpdateProfileAPIVIew(generics.RetrieveUpdateAPIView):
     serializer_class = ProfileSerializer
 
     def get_object(self):
