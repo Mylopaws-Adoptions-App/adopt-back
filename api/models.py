@@ -28,4 +28,4 @@ class Pet(models.Model):
     data = models.JSONField(null=True, blank=True)
     adopted = models.BooleanField(default=False)
     is_deleted = models.BooleanField(default=False)
-    swipes = models.ManyToManyField(Profile, blank=True)
+    swipes = models.ManyToManyField(Profile, blank=True, related_name="pet_swipes")
