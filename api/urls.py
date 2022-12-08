@@ -23,4 +23,5 @@ urlpatterns = [
     path('question/', QuestionAPIView.as_view(), name='question'),
     path('test/', TestClassAPIView.as_view(), name='question'),
     path('pet/<int:id>/', PetDetailAPIView.as_view(), name='pet_detail'),
+    path('user/reg/', UpdateRegToken.as_view(), name='reg_token')
 ]

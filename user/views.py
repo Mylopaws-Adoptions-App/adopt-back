@@ -29,3 +29,13 @@ class UpdateProfileAPIVIew(generics.RetrieveUpdateAPIView):
         self.request.user.profile.save()
         self.request.user.profile.photo.set(photolist)
 
+
+class UpdateRegToken(APIView):
+
+    def patch(self, request, format=None):
+        token = request.data.get('token')
+        if token:
+            request.user.profile.reg_token = token
+            request.user.profile.save()
+            return Response({"message": "Token updated"})
+        return Response({"message": "Token not updated"})

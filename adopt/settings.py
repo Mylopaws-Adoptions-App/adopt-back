@@ -135,7 +135,7 @@ REST_FRAMEWORK = {
 
 SITE_ID = 1
 
-
+FIREBASE_KEY="BG_FJEZgtUTHXC35M9-89IUbQ_D25tj2wZgjJpP1b4ndRn207rwxmob9zzey2iBDQ3FlGGm9yMyboHMojQVOQUw"
 CHANNEL_LAYERS = {
     'default': {
         'BACKEND': 'channels_redis.core.RedisChannelLayer',

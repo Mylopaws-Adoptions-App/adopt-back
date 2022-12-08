@@ -14,6 +14,7 @@ from rest_framework.views import APIView
 from rest_framework import status
 from django.contrib.auth import get_user_model
 # Create your views here.
+from utils.sendnotif import *
 User = get_user_model()
 
 
@@ -30,19 +31,34 @@ class QuestionAPIView(APIView):
             '5':{'question':'Add a video', 'type':'video'},
             '6':{'question':'Is the pet vaccinated?', 'options':['Yes', 'No'], 'type':'Boolean'},
             '7':{'question':'Is the pet dewormed?', 'options':['Yes', 'No'], 'type':'Boolean'},
-            '8':{'question':'Pet Description', 'type':'description'},
+            '8':{'question':'Tell us a bit about the history of the pup/kitten', 'type':'description'},
+            '9':{'question':'Is the pup/kitten friendly with other animals?', 'type':'description'},
+            '10':{'question':'What is his/her favourite food?', 'type':'description'},
+            '11':{'question':'Is the pup/kitten child friendly / stranger friendly?', 'type':'description'},
+            '12':{'question':'Is the pawchild trained?', 'type':'Boolean'},
+            '13':{'question':'Does the pawchild have separation anxiety from you?', 'type':'Boolean'},
+            '14':{'question':'If the pup/kitten is outdoors, will he/she be independent or dependent on the pet parent?', 'type':'description'},
+            '15':{'question':'Any other behavioral traits you would like to mention?', 'type':'description'},
+
         }
 
         adopter_questions = {
             '1':{'question':'What is your Name?', 'type':'input'},
             '2':{'question':'What is your Age?', 'type':'number'},
             '3':{'question':'What is your Email?', 'type':'input'},
-            '4':{'question':'Does anyone in home have pet allergies?', 'options':['Yes', 'No'], 'type':'Boolean'},
-            '5':{'question':'If you are not home, is pet tied?', 'options':['Yes', 'No'], 'type':'Boolean'},
-            '6':{'question':'Commitment ?', 'options':['Yes', 'No'], 'type':'Boolean'},
-            '7':{'question':'How can you take care of the pet', 'type':'input'},
-            '8':{'question':'Where is dog?', 'options':['tied outside', 'tied indoors', 'loose inside', 'loose outside'],'type':'MCQ'},
-            '9':{'question':'Add 1-4 pictures', 'type':'images'},
+            '4':{'question':'In your absence, will you have an arrangement for someone to take care of your pet?', 'type':'input'},
+            '5':{'question':'Do you live in owned or rented accommodation?', 'type':'input'},
+            '6':{'question':'Does anyone in home have pet allergies?', 'options':['Yes', 'No'], 'type':'Boolean'},
+            '7':{'question':'Are you a previous pet parent?', 'options':['Yes', 'No'], 'type':'Boolean'},
+            '8':{'question':'Is everyone in your family happy with you bringing a pet home?', 'options':['Yes', 'No'], 'type':'Boolean'},
+            '9':{'question':'Do you have a rough idea on the expenses incurred to manage a pet?', 'options':['Yes', 'No'], 'type':'Boolean'},
+            '10':{'question':'Do you travel frequently?', 'options':['Yes', 'No'], 'type':'Boolean'},
+            '11':{'question':'Are you okay with a 10-12 year commitment which comes with having a pet in your life?', 'options':['Yes', 'No'], 'type':'Boolean'},
+            '12':{'question':'If you are not home, is pet tied?', 'options':['Yes', 'No'], 'type':'Boolean'},
+            '13':{'question':'Commitment ?', 'options':['Yes', 'No'], 'type':'Boolean'},
+            '14':{'question':'How can you take care of the pet', 'type':'input'},
+            '15':{'question':'Where is dog?', 'options':['tied outside', 'tied indoors', 'loose inside', 'loose outside'],'type':'MCQ'},
+            '16':{'question':'Add 1-4 pictures', 'type':'images'},
         }
         job = self.request.query_params.get('job', None)
         if job == 'rescuer':
@@ -168,6 +184,8 @@ class AddSwipeOwnerAPIView(APIView):
             if not chatroom:
                 chatroom = Chatroom.objects.create()
                 chatroom.users.add(request.user, profile.user)
+            if False:
+                sendnotif([profile.reg_token, request.user.profile.reg_token], "You Have a Match!!!", f"You have a match with {pet.name}")
             return Response({"message":"Person Matched", "chatroom":chatroom.static_id, "pets":PetListSerializer(pets, many=True).data}, status=status.HTTP_200_OK)
         return Response({"message":"Person Swiped"}, status=status.HTTP_200_OK)
 
@@ -183,12 +201,16 @@ class AddSwipePetAPIView(APIView):
             return Response({"message": "You can only swipe Owners not pets"}, status=status.HTTP_400_BAD_REQUEST)
         pet.swipes.add(profile)
         profile = pet.rescuer.profile
+        if False:
+            sendnotif(profile.reg_token, "Your Pet has been swiped!!!", f"Your pet has been swiped by {request.user.profile.name}")
         if request.user.profile.swipes.others.filter(id=profile.id).exists():
             chatroom = Chatroom.objects.filter(users__id=request.user.id).filter(users__id=profile.user.id).first()
             pets = pet.rescuer.rescued_pets.filter(swipes__id=request.user.profile.id)
             if not chatroom:
                 chatroom = Chatroom.objects.create()
                 chatroom.users.add(request.user, profile.user)
+            if False:
+                sendnotif([profile.reg_token, request.user.profile.reg_token], "You Have a Match!!!", f"You have a match with {pet.name}")
             return Response({"message":"Pet Matched", "chatroom":chatroom.static_id, "pets":PetListSerializer(pets, many=True).data}, status=status.HTTP_200_OK)
         return Response({"message":"Pet Swiped"}, status=status.HTTP_200_OK)
 
