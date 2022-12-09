@@ -179,16 +179,14 @@ class AddSwipeOwnerAPIView(APIView):
         if profile.job != "Owner":
             return Response({"message": "You can only swipe Owners"}, status=status.HTTP_400_BAD_REQUEST)
         profile.swipes.others.add(request.user.profile)
-        if False:
-            sendnotif(profile.reg_token, "You have been swiped!!!", f"You have been swiped by {request.user.profile.name}")
+        sendnotif(profile.reg_token, "You have been swiped!!!", f"You have been swiped by {request.user.profile.name}")
         pets = request.user.rescued_pets.filter(swipes__id=user.profile.id)
         if pets.exists():
             chatroom = Chatroom.objects.filter(users__id=request.user.id).filter(users__id=profile.user.id).first()
             if not chatroom:
                 chatroom = Chatroom.objects.create()
                 chatroom.users.add(request.user, profile.user)
-            if False:
-                sendnotif([profile.reg_token, request.user.profile.reg_token], "You Have a Match!!!", f"You have a match with {pet.name}")
+            sendnotif([profile.reg_token, request.user.profile.reg_token], "You Have a Match!!!", f"You have a match")
             return Response({"message":"Person Matched", "chatroom":chatroom.static_id, "pets":PetListSerializer(pets, many=True).data}, status=status.HTTP_200_OK)
         return Response({"message":"Person Swiped"}, status=status.HTTP_200_OK)
 
@@ -204,16 +202,14 @@ class AddSwipePetAPIView(APIView):
             return Response({"message": "You can only swipe Owners not pets"}, status=status.HTTP_400_BAD_REQUEST)
         pet.swipes.add(profile)
         profile = pet.rescuer.profile
-        if False:
-            sendnotif(profile.reg_token, "Your Pet has been swiped!!!", f"Your pet has been swiped by {request.user.profile.name}")
+        sendnotif(profile.reg_token, "Your Pet has been swiped!!!", f"Your pet has been swiped by {request.user.profile.name}")
         if request.user.profile.swipes.others.filter(id=profile.id).exists():
             chatroom = Chatroom.objects.filter(users__id=request.user.id).filter(users__id=profile.user.id).first()
             pets = pet.rescuer.rescued_pets.filter(swipes__id=request.user.profile.id)
             if not chatroom:
                 chatroom = Chatroom.objects.create()
                 chatroom.users.add(request.user, profile.user)
-            if False:
-                sendnotif([profile.reg_token, request.user.profile.reg_token], "You Have a Match!!!", f"You have a match with {pet.name}")
+            sendnotif([profile.reg_token, request.user.profile.reg_token], "You Have a Match!!!", f"You have a match")
             return Response({"message":"Pet Matched", "chatroom":chatroom.static_id, "pets":PetListSerializer(pets, many=True).data}, status=status.HTTP_200_OK)
         return Response({"message":"Pet Swiped"}, status=status.HTTP_200_OK)
 
@@ -271,4 +267,14 @@ class UpdatePetQuestionAPIView(APIView):
         data = json.dumps(data)
         pet.data = data
         pet.save()
+        return Response({"message": "success"}, status=status.HTTP_200_OK)
+
+
+
+class SendNotifAPIView(APIView):
+    permission_classes = []
+    authentication_classes = []
+
+    def post(self, request):
+        sendnotif(request.data.get('reg_token'), request.data.get('title'), request.data.get('body'))
         return Response({"message": "success"}, status=status.HTTP_200_OK)
