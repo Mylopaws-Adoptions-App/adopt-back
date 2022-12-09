@@ -19,3 +19,8 @@ def sendnotif(reg_token, title, message, data_message={}):
     result = push_service.notify_multiple_devices(
         registration_ids=registration_ids, message_title=title, message_body=message, data_message=data_message)
     return result
+
+
+if __name__ == "__main__":
+    reg_token = "YOUR_REG"
+    sendnotif(reg_token, "Hello", "World")

@@ -1,6 +1,7 @@
 from django.shortcuts import render
 from .models import Pet, PetType
 import os
+import json
 from django.core.files import File
 from user.models import Profile
 from chat.models import Chatroom
@@ -178,6 +179,8 @@ class AddSwipeOwnerAPIView(APIView):
         if profile.job != "Owner":
             return Response({"message": "You can only swipe Owners"}, status=status.HTTP_400_BAD_REQUEST)
         profile.swipes.others.add(request.user.profile)
+        if False:
+            sendnotif(profile.reg_token, "You have been swiped!!!", f"You have been swiped by {request.user.profile.name}")
         pets = request.user.rescued_pets.filter(swipes__id=user.profile.id)
         if pets.exists():
             chatroom = Chatroom.objects.filter(users__id=request.user.id).filter(users__id=profile.user.id).first()
@@ -239,4 +242,33 @@ class TestClassAPIView(APIView):
         f = request.FILES['file']
         model_file = File(f)
         model_file.save('path/to/wherever.ext', f.readlines(), True)
+        return Response({"message": "success"}, status=status.HTTP_200_OK)
+
+
+class UpdateProfileQuestionAPIView(APIView):
+
+    def patch(self, request):
+        id = request.data.get('id')
+        answer = request.data.get('answer')
+        data = request.user.profile.data
+        data = json.loads(data)
+        data[id] = answer
+        data = json.dumps(data)
+        request.user.profile.data = data
+        request.user.profile.save()
+        return Response({"message": "success"}, status=status.HTTP_200_OK)
+
+
+class UpdatePetQuestionAPIView(APIView):
+
+    def patch(self, request, pet_id):
+        id = request.data.get('id')
+        answer = request.data.get('answer')
+        pet = Pet.objects.get(id=pet_id, rescuer=request.user, adopted=False, is_deleted=False)
+        data = pet.data
+        data = json.loads(data)
+        data[id] = answer
+        data = json.dumps(data)
+        pet.data = data
+        pet.save()
         return Response({"message": "success"}, status=status.HTTP_200_OK)
