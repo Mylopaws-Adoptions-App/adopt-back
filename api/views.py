@@ -233,9 +233,11 @@ class LikedPeopleAPIView(APIView):
     def get(self, request):
         if request.user.profile.job == "Owner":
             profiles = request.user.profile.swipes.others.exclude(user__rescued_pets__swipes__id=request.user.profile.id)
+            pets = Pet.objects.filter(rescuer__profile__in=profiles)
+            return Response(PetListSerializer(pets, many=True).data)
         elif request.user.profile.job == "Rescuer":
             profiles = Profile.objects.filter(pet_swipes__rescuer=request.user).exclude(swipes__others__id=request.user.profile.id)
-        return Response(ProfileSerializer(profiles, many=True).data)
+            return Response(ProfileSerializer(profiles, many=True).data)
 
 
 class TestClassAPIView(APIView):
