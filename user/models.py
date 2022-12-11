@@ -12,9 +12,12 @@ class Profile(models.Model):
     job = models.CharField(max_length=50, blank=True, null=True, choices=[("Owner", "Owner"), ("Rescuer", "Rescuer")])
     created_at = models.DateTimeField(auto_now_add=True)
     name = models.CharField(null=True, blank=True, max_length=50)
+    email = models.CharField(null=True, blank=True, max_length=100)
+    age = models.IntegerField(null=True, blank=True)
     reg_token = models.CharField(max_length=260, blank=True, null=True)
     data = models.JSONField(null=True, blank=True)
     photo = models.ManyToManyField(UserImage, related_name='profile_photo')
+    hide = models.BooleanField(default=False)
     # phone_number = models.CharField(max_length=50, blank=True, null=True)
 
     def __str__(self):
