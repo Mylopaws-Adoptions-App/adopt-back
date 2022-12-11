@@ -13,7 +13,7 @@ class ProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = Profile
         fields = ('id', 'username', 'user', 'job', 'created_at', 'photo',
-                  'data', 'reg_token', 'name', 'age', 'email', "rescued_pets")
+                  'data', 'reg_token', 'name', 'age', 'email', "rescued_pets", 'bio')
         read_only_fields = ('id', 'user', 'created_at', 'photo', 'usename', 'rescued_pets')
 
     def get_username(selq, instance):

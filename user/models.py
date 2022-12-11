@@ -18,6 +18,7 @@ class Profile(models.Model):
     data = models.JSONField(null=True, blank=True)
     photo = models.ManyToManyField(UserImage, related_name='profile_photo')
     hide = models.BooleanField(default=False)
+    bio = models.CharField(max_length=500, blank=True, null=True)
     # phone_number = models.CharField(max_length=50, blank=True, null=True)
 
     def __str__(self):

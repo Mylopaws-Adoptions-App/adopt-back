@@ -57,7 +57,6 @@ class QuestionAPIView(APIView):
             '6': {'question': 'What is the name of your pet', 'type': 'input'},
             '7': {'question': 'What is the age of the pet', 'type': 'number'},
             '8': {'question': 'Add 3-4 pictures', 'type': 'images'},
-            '9': {'question': 'Add a video', 'type': 'video'},
             '10': {'question': 'Is the pet vaccinated?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
             '11': {'question': 'Is the pet dewormed?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
             '12': {'question': 'Tell us a bit about the history of the pup/kitten', 'type': 'description'},
@@ -300,4 +299,15 @@ class SendNotifAPIView(APIView):
 
     def post(self, request):
         sendnotif(request.data.get('reg_token'), request.data.get('title'), request.data.get('body'))
+        return Response({"message": "success"}, status=status.HTTP_200_OK)
+
+    
+class PetRescuerAdoptAPIView(APIView):
+
+    def patch(self, request, pk):
+        pet: Pet = Pet.objects.filter(id=pk, is_deleted=False).first()
+        if not pet:
+            return Response("No such pet exists", status=status.HTTP_404_NOT_FOUND)
+        pet.adopted = not pet.adopted
+        pet.save()
         return Response({"message": "success"}, status=status.HTTP_200_OK)

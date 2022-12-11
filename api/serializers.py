@@ -17,7 +17,7 @@ class PetListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Pet
-        fields = ('id', 'name', 'video', 'data', 'rescuer', 'photo')
+        fields = ('id', 'name', 'video', 'data', 'rescuer', 'photo', 'adopted')
         read_only_fields = ('id', 'rescuer', 'owner')
 
     def get_data(self, obj):

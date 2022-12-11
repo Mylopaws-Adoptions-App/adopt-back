@@ -35,6 +35,7 @@ class UpdateProfileAPIVIew(generics.RetrieveUpdateAPIView):
             self.request.user.profile.name = data["1"]['answer']
             self.request.user.profile.age = int(data["2"]['answer'])
             self.request.user.profile.email = data["3"]['answer']  # don't use this data anwhere without dumps
+            self.request.user.profile.bio = data["17"]['answer']  # don't use this data anwhere without dumps
         for photo in photos:
             photolist.append(UserImage.objects.create(image=photo))
         if self.request.data.get("hide"):
