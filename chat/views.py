@@ -2,6 +2,7 @@ from django.shortcuts import render
 from rest_framework.views import APIView
 from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
+from utils.sendnotif import sendnotif
 from rest_framework.response import Response
 from rest_framework import generics
 from django.contrib.auth import get_user_model
@@ -29,7 +30,7 @@ class ChatRoomListAPIView(generics.ListAPIView):
 class AddMessageAPIView(APIView):
     
     def post(self, request, pk):
-        chatroom = Chatroom.objects.get(static_id=pk)
+        chatroom:Chatroom = Chatroom.objects.get(static_id=pk)
         message = Message.objects.create(
             user=request.user, chatroom=chatroom, text=request.data.get('text'), image=request.data.get('image'))
         channel_layer = get_channel_layer()
@@ -43,4 +44,7 @@ class AddMessageAPIView(APIView):
                 'chatroom_static_id': str(chatroom.static_id),
                 'message': MessageSerializer(message).data,
             })
+        profile = chatroom.users.exclude(id=request.user.id).first().profile
+        if profile.reg_token:
+            sendnotif(profile.reg_token, "You Have a message", f"You have a message from {request.user.profile.name}")
         return Response(MessageSerializer(message).data)
