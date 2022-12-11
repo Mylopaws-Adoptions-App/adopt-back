@@ -34,7 +34,7 @@ class ProfileSerializer(serializers.ModelSerializer):
         return links
     
     def get_rescued_pets(self, request):
-        return PetListSerializer(request.user.rescued_pets.all(), many=True).data
+        return PetListSerializer(request.user.rescued_pets.filter(is_deleted=False), many=True).data
 
 
 class CustomTokenSerializer(serializers.ModelSerializer):

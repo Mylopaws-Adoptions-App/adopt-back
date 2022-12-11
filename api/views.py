@@ -29,21 +29,6 @@ class QuestionAPIView(APIView):
             '2': {'question': 'What is your Age?', 'type': 'number'},
             '3': {'question': 'What is your Email?', 'type': 'input'},
             '4': {'question': 'Add 1-4 pictures of yourself', 'type': 'images'},
-            '5':{'question':'What species is it?', 'options':['Dog', 'Cat'], 'type':'MCQ'},
-            '6':{'question':'What is the name of your pet', 'type':'input'},
-            '7':{'question':'What is the age of the pet', 'type':'number'},
-            '8':{'question':'Add 3-4 pictures', 'type':'images'},
-            '9':{'question':'Add a video', 'type':'video'},
-            '10':{'question':'Is the pet vaccinated?', 'options':['Yes', 'No'], 'type':'Boolean'},
-            '11':{'question':'Is the pet dewormed?', 'options':['Yes', 'No'], 'type':'Boolean'},
-            '12':{'question':'Tell us a bit about the history of the pup/kitten', 'type':'description'},
-            '13':{'question':'Is the pup/kitten friendly with other animals?', 'type':'description'},
-            '14':{'question':'What is his/her favourite food?', 'type':'description'},
-            '15':{'question':'Is the pup/kitten child friendly / stranger friendly?', 'type':'description'},
-            '16':{'question':'Is the pawchild trained?', 'type':'Boolean'},
-            '17':{'question':'Does the pawchild have separation anxiety from you?', 'type':'Boolean'},
-            '18':{'question':'If the pup/kitten is outdoors, will he/she be independent or dependent on the pet parent?', 'type':'description'},
-            '19':{'question':'Any other behavioral traits you would like to mention?', 'type':'description'},
 
         }
 
@@ -64,12 +49,33 @@ class QuestionAPIView(APIView):
             '14':{'question':'How can you take care of the pet', 'type':'input'},
             '15':{'question':'Where is dog?', 'options':['tied outside', 'tied indoors', 'loose inside', 'loose outside'],'type':'MCQ'},
             '16':{'question':'Add 1-4 pictures', 'type':'images'},
+            '17':{'question':"Add Bio", "type":"description"},
+        }
+
+        pet_questions = {
+            '5': {'question': 'What species is it?', 'options': ['Dog', 'Cat'], 'type': 'MCQ'},
+            '6': {'question': 'What is the name of your pet', 'type': 'input'},
+            '7': {'question': 'What is the age of the pet', 'type': 'number'},
+            '8': {'question': 'Add 3-4 pictures', 'type': 'images'},
+            '9': {'question': 'Add a video', 'type': 'video'},
+            '10': {'question': 'Is the pet vaccinated?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
+            '11': {'question': 'Is the pet dewormed?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
+            '12': {'question': 'Tell us a bit about the history of the pup/kitten', 'type': 'description'},
+            '13': {'question': 'Is the pup/kitten friendly with other animals?', 'type': 'description'},
+            '14': {'question': 'What is his/her favourite food?', 'type': 'description'},
+            '15': {'question': 'Is the pup/kitten child friendly / stranger friendly?', 'type': 'description'},
+            '16': {'question': 'Is the pawchild trained?', 'type': 'Boolean'},
+            '17': {'question': 'Does the pawchild have separation anxiety from you?', 'type': 'Boolean'},
+            '18': {'question': 'If the pup/kitten is outdoors, will he/she be independent or dependent on the pet parent?', 'type': 'description'},
+            '19': {'question': 'Any other behavioral traits you would like to mention?', 'type': 'description'},
         }
         job = self.request.query_params.get('job', None)
         if job == 'rescuer':
             return Response(rescuer_questions)
         elif job == 'adopter':
             return Response(adopter_questions)
+        elif job == 'pet':
+            return Response(pet_questions)
         return Response({'message': 'Invalid job'}, status=status.HTTP_400_BAD_REQUEST)
 
 
