@@ -96,7 +96,7 @@ class PetListAPIView(generics.ListCreateAPIView):
     serializer_class = PetListSerializer
 
     def get_queryset(self):
-        queryset = Pet.objects.filter(adopted=False, rescuer__hide=False, is_deleted=False)
+        queryset = Pet.objects.filter(adopted=False, rescuer__profile__hide=False, is_deleted=False)
         type = self.request.query_params.get('type', None)
         if type is not None:
             queryset = queryset.filter(pet_type__name=type)
@@ -115,7 +115,7 @@ class PetDetailAPIView(generics.RetrieveAPIView):
     def get_object(self):
         if self.kwargs.get('id'):
             activity = Pet.objects.filter(
-                id=self.kwargs.get('id'), is_deleted=False, adopted=False, rescuer__hide=False)
+                id=self.kwargs.get('id'), is_deleted=False, adopted=False, rescuer__profile__hide=False)
         else:
             raise ValidationError("Campaign id was not passed in the url")
         if activity.exists():
@@ -202,7 +202,7 @@ class AddSwipeOwnerAPIView(APIView):
 class AddSwipePetAPIView(APIView):
 
     def post(self, request, pk):
-        pet: Pet = Pet.objects.filter(id=pk, adopted=False, is_deleted=False, rescuer__hide=False).first()
+        pet: Pet = Pet.objects.filter(id=pk, adopted=False, is_deleted=False, rescuer__profile__hide=False).first()
         if not pet:
             return Response("No such pet exists", status=status.HTTP_404_NOT_FOUND)
         profile = request.user.profile
