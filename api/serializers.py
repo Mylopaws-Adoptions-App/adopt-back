@@ -38,7 +38,7 @@ class PetListSerializer(serializers.ModelSerializer):
         data = data.copy()
         photos = data.getlist('photo')
         data.pop('photo')
-        video = data.getlist('video')[0]
+        # video = data.getlist('video')[0]
         data.pop('video')
         data = data.dict()   
         pet = Pet.objects.create(**data, rescuer=self.context['request'].user)
@@ -50,7 +50,7 @@ class PetListSerializer(serializers.ModelSerializer):
                 pet.pet_type = PetType.objects.get_or_create(name="Other")[0]
         except Exception as e:
             print(e, "error")
-        pet.video = video
+        # pet.video = video
         photolist = []
         if len(photos) > 4 or len(photos) < 3:
             raise ValidationErr('Photos must be 3 to 4')
