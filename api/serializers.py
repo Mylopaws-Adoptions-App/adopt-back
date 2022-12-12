@@ -39,7 +39,7 @@ class PetListSerializer(serializers.ModelSerializer):
         photos = data.getlist('photo')
         data.pop('photo')
         # video = data.getlist('video')[0]
-        data.pop('video')
+        # data.pop('video')
         data = data.dict()   
         pet = Pet.objects.create(**data, rescuer=self.context['request'].user)
         try:
