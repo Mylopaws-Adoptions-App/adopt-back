@@ -22,6 +22,9 @@ class PetListSerializer(serializers.ModelSerializer):
 
     def get_data(self, obj):
         if obj.data:
+            if type(obj.data) == str:
+                k = obj.data.replace("\n", '\\n')
+                return json.loads(k)
             return json.loads(obj.data)
 
     def get_photo(self, instance):
@@ -72,7 +75,11 @@ class PetDetailSerializer(serializers.ModelSerializer):
 
     def get_data(self, obj):
         if obj.data:
+            if type(obj.data) == str:
+                k = obj.data.replace("\n", '\\n')
+                return json.loads(k)
             return json.loads(obj.data)
+
 
     def save(self, validated_data):
         return Pet.objects.create(**validated_data, rescuer=self.context['request'].user)
