@@ -45,7 +45,8 @@ class UpdateProfileAPIVIew(generics.RetrieveUpdateAPIView):
             else:
                 self.request.user.profile.hide = False
         self.request.user.profile.save()
-        self.request.user.profile.photo.set(photolist)
+        if len(photolist):
+            self.request.user.profile.photo.set(photolist)
 
 
 class UpdateRegToken(APIView):
