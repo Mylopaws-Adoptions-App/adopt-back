@@ -28,7 +28,7 @@ class QuestionAPIView(APIView):
             '1': {'question': 'What is your Name?', 'type': 'input'},
             '2': {'question': 'What is your Age?', 'type': 'number'},
             '3': {'question': 'What is your Email?', 'type': 'input'},
-            '4': {'question': 'Add 1-4 pictures of yourself', 'type': 'images'},
+            '4': {'question': 'Add a picture of yourself', 'type': 'images'},
             '5': {'question': 'What species is it?', 'options': ['Dog', 'Cat'], 'type': 'MCQ'},
             '6': {'question': 'What is the name of your pet', 'type': 'input'},
             '7': {'question': 'What is the age of the pet in months', 'type': 'number'},
