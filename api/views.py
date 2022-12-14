@@ -31,7 +31,7 @@ class QuestionAPIView(APIView):
             '4': {'question': 'Add a picture of yourself', 'type': 'images'},
             '5': {'question': 'What species is it?', 'options': ['Dog', 'Cat'], 'type': 'MCQ'},
             '6': {'question': 'What is the name of your pet', 'type': 'input'},
-            '7': {'question': 'What is the age of the pet in months', 'type': 'number'},
+            '7': {'question': 'What is the age of the pet in months?', 'type': 'number'},
             '8': {'question': 'Add 3-4 pictures of your pet', 'type': 'images'},
             '10': {'question': 'Is the pet vaccinated?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
             '11': {'question': 'Is the pet dewormed?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
@@ -69,7 +69,7 @@ class QuestionAPIView(APIView):
         pet_questions = {
             '5': {'question': 'What species is it?', 'options': ['Dog', 'Cat'], 'type': 'MCQ'},
             '6': {'question': 'What is the name of your pet', 'type': 'input'},
-            '7': {'question': 'What is the age of the pet in months', 'type': 'number'},
+            '7': {'question': 'What is the age of the pet in months?', 'type': 'number'},
             '8': {'question': 'Add 3-4 pictures of your pet', 'type': 'images'},
             '10': {'question': 'Is the pet vaccinated?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
             '11': {'question': 'Is the pet dewormed?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
