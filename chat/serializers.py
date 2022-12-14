@@ -5,10 +5,11 @@ from api.serializers import PetListSerializer
 
 class MessageSerializer(serializers.ModelSerializer):
     user = serializers.CharField(source='user.username', read_only=True)
+    name = serializers.CharField(source='user.profile.name', read_only=True)
 
     class Meta:
         model = Message
-        fields = ('id', 'user', 'text', 'created_at', 'image')
+        fields = ('id', 'user', 'text', 'created_at', 'image', 'name')
 
 
 class ChatrooomListSerializer(serializers.ModelSerializer):
