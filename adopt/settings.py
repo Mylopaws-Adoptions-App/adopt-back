@@ -185,7 +185,8 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 CSRF_TRUSTED_ORIGINS = [
-    'http://35.154.38.236:1337'
+    'http://35.154.38.236:1337',
+    'http://65.0.57.201:1337'
 ]
 # Internationalization
 # https://docs.djangoproject.com/en/4.0/topics/i18n/
