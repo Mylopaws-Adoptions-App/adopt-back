@@ -29,4 +29,5 @@ urlpatterns = [
     path('update_question_pet/<int:pet_id>/', UpdatePetQuestionAPIView.as_view()),
     path('sendNotif/', SendNotifAPIView.as_view()),
     path('rescuer_adopt/<int:pk>/', PetRescuerAdoptAPIView.as_view()),
+    path('report/<int:pk>/', ReportUserAPIView.as_view()),
 ]

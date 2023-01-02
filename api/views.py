@@ -1,13 +1,17 @@
 from django.shortcuts import render
-from .models import Pet, PetType
+from .models import Pet, PetType, Report, OwnerSwipe
 import os
 import json
+from datetime import timedelta
+from django.utils import timezone
+
 from django.core.files import File
 from user.models import Profile
 from chat.models import Chatroom
-from .serializers import PetListSerializer, PetDetailSerializer, PetTypeSerializer
+from .serializers import PetListSerializer, PetDetailSerializer, PetTypeSerializer, ReportSerializer
 from rest_framework import generics
 from django.forms import ValidationError
+from utils.mail import send_mail
 from rest_framework import status
 from user.serializers import ProfileSerializer
 from rest_framework.response import Response
@@ -47,23 +51,23 @@ class QuestionAPIView(APIView):
         }
 
         adopter_questions = {
-            '1':{'question':'What is your Name?', 'type':'input'},
-            '2':{'question':'What is your Age?', 'type':'number'},
-            '3':{'question':'What is your Email?', 'type':'input'},
-            '4':{'question':'In your absence, will you have an arrangement for someone to take care of your pet?', 'type':'input'},
-            '5':{'question':'Do you live in owned or rented accommodation?', 'type':'input'},
-            '6':{'question':'Does anyone in home have pet allergies?', 'options':['Yes', 'No'], 'type':'Boolean'},
-            '7':{'question':'Are you a previous pet parent?', 'options':['Yes', 'No'], 'type':'Boolean'},
-            '8':{'question':'Is everyone in your family happy with you bringing a pet home?', 'options':['Yes', 'No'], 'type':'Boolean'},
-            '9':{'question':'Do you have a rough idea on the expenses incurred to manage a pet?', 'options':['Yes', 'No'], 'type':'Boolean'},
-            '10':{'question':'Do you travel frequently?', 'options':['Yes', 'No'], 'type':'Boolean'},
-            '11':{'question':'Are you okay with a 10-12 year commitment which comes with having a pet in your life?', 'options':['Yes', 'No'], 'type':'Boolean'},
-            '12':{'question':'If you are not home, is pet tied?', 'options':['Yes', 'No'], 'type':'Boolean'},
-            '13':{'question':'Commitment ?', 'options':['Yes', 'No'], 'type':'Boolean'},
-            '14':{'question':'How can you take care of the pet', 'type':'input'},
-            '15':{'question':'Where is dog?', 'options':['tied outside', 'tied indoors', 'loose inside', 'loose outside'],'type':'MCQ'},
-            '16':{'question':'Add 1-4 pictures', 'type':'images'},
-            '17':{'question':"Add Bio", "type":"description"},
+            '1': {'question': 'What is your Name?', 'type': 'input'},
+            '2': {'question': 'What is your Age?', 'type': 'number'},
+            '3': {'question': 'What is your Email?', 'type': 'input'},
+            '4': {'question': 'In your absence, will you have an arrangement for someone to take care of your pet?', 'type': 'input'},
+            '5': {'question': 'Do you live in owned or rented accommodation?', 'type': 'input'},
+            '6': {'question': 'Does anyone in home have pet allergies?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
+            '7': {'question': 'Are you a previous pet parent?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
+            '8': {'question': 'Is everyone in your family happy with you bringing a pet home?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
+            '9': {'question': 'Do you have a rough idea on the expenses incurred to manage a pet?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
+            '10': {'question': 'Do you travel frequently?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
+            '11': {'question': 'Are you okay with a 10-12 year commitment which comes with having a pet in your life?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
+            '12': {'question': 'If you are not home, is pet tied?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
+            '13': {'question': 'Commitment ?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
+            '14': {'question': 'How can you take care of the pet', 'type': 'input'},
+            '15': {'question': 'Where is dog?', 'options': ['tied outside', 'tied indoors', 'loose inside', 'loose outside'], 'type': 'MCQ'},
+            '16': {'question': 'Add 1-4 pictures', 'type': 'images'},
+            '17': {'question': "Add Bio", "type": "description"},
         }
 
         pet_questions = {
@@ -92,17 +96,17 @@ class QuestionAPIView(APIView):
         return Response({'message': 'Invalid job'}, status=status.HTTP_400_BAD_REQUEST)
 
 
-
 class PetTypeAPIView(generics.ListAPIView):
     queryset = PetType.objects.all()
     serializer_class = PetTypeSerializer
+
 
 class OwnerListAPIView(generics.ListAPIView):
     serializer_class = ProfileSerializer
 
     def get_queryset(self):
         return Profile.objects.filter(job="Owner", hide=False)
-    
+
     def get(self, request, *args, **kwargs):
 
         if request.user.profile.job != "Rescuer":
@@ -115,15 +119,17 @@ class PetListAPIView(generics.ListCreateAPIView):
     serializer_class = PetListSerializer
 
     def get_queryset(self):
-        queryset = Pet.objects.filter(adopted=False, rescuer__profile__hide=False, is_deleted=False)
-        type = self.request.query_params.get('type', None)
-        if type is not None:
-            queryset = queryset.filter(pet_type__name=type)
+        some_day_last_week = timezone.now().date() - timedelta(days=7)
+        monday_of_last_week = some_day_last_week - \
+            timedelta(days=(some_day_last_week.isocalendar()[2] - 1))
+        monday_of_this_week = monday_of_last_week + timedelta(days=7)
+        queryset = Pet.objects.filter(
+            adopted=False, rescuer__profile__hide=False, is_deleted=False).exclude(owner_swipes__owner=self.request.user.profile, owner_swipes__created_at__gte=monday_of_this_week)
         return queryset
 
     def create(self, request, *args, **kwargs):
         if request.user.profile.job == "Rescuer":
-            return Response(PetListSerializer(PetListSerializer(context={'request':request}).create2(request.data)).data)
+            return Response(PetListSerializer(PetListSerializer(context={'request': request}).create2(request.data)).data)
         # return super().create(request, *args, **kwargs)
         return Response({"error": "You are not allowed to create a pet"}, status=status.HTTP_403_FORBIDDEN)
 
@@ -149,6 +155,7 @@ class MyPetsRescueAPIView(generics.ListAPIView):
     def get_queryset(self):
         return Pet.objects.filter(rescuer=self.request.user)
 
+
 class MyPetsOwnerAPIView(generics.ListAPIView):
     serializer_class = PetListSerializer
 
@@ -160,7 +167,8 @@ class PetAddOwnerAPIVIew(APIView):
 
     def post(self, request, pk):
         pet = Pet.objects.get(id=pk, rescuer=request.user)
-        pet.owner = User.objects.filter(id=request.data['owner'], profile__job="Owner").exclude(id=request.user.id).first()
+        pet.owner = User.objects.filter(
+            id=request.data['owner'], profile__job="Owner").exclude(id=request.user.id).first()
         pet.save()
         if not pet.owner:
             return Response({"error": "User does not exist or is not an owner"}, status=status.HTTP_400_BAD_REQUEST)
@@ -179,7 +187,8 @@ class PetAdoptOwnerAPIVIew(APIView):
 class PetRemoveOwnerAPIVIew(APIView):
 
     def post(self, request, pk):
-        pet = Pet.objects.filter(id=pk, owner=request.user, adopted=False).first()
+        pet = Pet.objects.filter(
+            id=pk, owner=request.user, adopted=False).first()
         if not pet:
             return Response({"error": "Pet does not exist or is already adopted"}, status=status.HTTP_400_BAD_REQUEST)
         pet.owner = None
@@ -192,7 +201,7 @@ class AddSwipeOwnerAPIView(APIView):
 
     def post(self, request, pk):
 
-        user:User = User.objects.get(id=pk, profile__hide=False)
+        user: User = User.objects.get(id=pk, profile__hide=False)
         profile = user.profile
         if profile == request.user.profile:
             return Response({"message": "You cannot swipe yourself"}, status=status.HTTP_400_BAD_REQUEST)
@@ -202,37 +211,12 @@ class AddSwipeOwnerAPIView(APIView):
             return Response({"message": "You can only swipe Owners"}, status=status.HTTP_400_BAD_REQUEST)
         profile.swipes.others.add(request.user.profile)
         if profile.reg_token:
-            sendnotif(profile.reg_token, "You have been swiped!!!", f"You have been swiped by {request.user.profile.name}")
+            sendnotif(profile.reg_token, "You have been swiped!!!",
+                      f"You have been swiped by {request.user.profile.name}")
         pets = request.user.rescued_pets.filter(swipes__id=user.profile.id)
         if pets.exists():
-            chatroom = Chatroom.objects.filter(users__id=request.user.id).filter(users__id=profile.user.id).first()
-            if not chatroom:
-                chatroom = Chatroom.objects.create()
-                chatroom.users.add(request.user, profile.user)
-            if profile.reg_token:
-                sendnotif(profile.reg_token, "You have been Matched!!!", f"You have been matched with {request.user.profile.name}")
-            if request.user.profile.reg_token:
-                sendnotif(request.user.profile.reg_token, "You Have a Match!!!", f"You have been matched with {profile.name}")
-            return Response({"message":"Person Matched", "chatroom":chatroom.static_id, "pets":PetListSerializer(pets, many=True).data}, status=status.HTTP_200_OK)
-        return Response({"message":"Person Swiped"}, status=status.HTTP_200_OK)
-
-
-class AddSwipePetAPIView(APIView):
-
-    def post(self, request, pk):
-        pet: Pet = Pet.objects.filter(id=pk, adopted=False, is_deleted=False, rescuer__profile__hide=False).first()
-        if not pet:
-            return Response("No such pet exists", status=status.HTTP_404_NOT_FOUND)
-        profile = request.user.profile
-        if profile.job != "Owner":
-            return Response({"message": "You can only swipe Owners not pets"}, status=status.HTTP_400_BAD_REQUEST)
-        pet.swipes.add(profile)
-        profile = pet.rescuer.profile
-        if profile.reg_token:
-            sendnotif(profile.reg_token, "Your Pet has been swiped!!!", f"Your pet has been swiped by {request.user.profile.name}")
-        if request.user.profile.swipes.others.filter(id=profile.id).exists():
-            chatroom = Chatroom.objects.filter(users__id=request.user.id).filter(users__id=profile.user.id).first()
-            pets = pet.rescuer.rescued_pets.filter(swipes__id=request.user.profile.id)
+            chatroom = Chatroom.objects.filter(users__id=request.user.id).filter(
+                users__id=profile.user.id).first()
             if not chatroom:
                 chatroom = Chatroom.objects.create()
                 chatroom.users.add(request.user, profile.user)
@@ -242,15 +226,51 @@ class AddSwipePetAPIView(APIView):
             if request.user.profile.reg_token:
                 sendnotif(request.user.profile.reg_token, "You Have a Match!!!",
                           f"You have been matched with {profile.name}")
-            return Response({"message":"Pet Matched", "chatroom":chatroom.static_id, "pets":PetListSerializer(pets, many=True).data}, status=status.HTTP_200_OK)
-        return Response({"message":"Pet Swiped"}, status=status.HTTP_200_OK)
+            return Response({"message": "Person Matched", "chatroom": chatroom.static_id, "pets": PetListSerializer(pets, many=True).data}, status=status.HTTP_200_OK)
+        return Response({"message": "Person Swiped"}, status=status.HTTP_200_OK)
+
+
+class AddSwipePetAPIView(APIView):
+
+    def post(self, request, pk):
+        pet: Pet = Pet.objects.filter(
+            id=pk, adopted=False, is_deleted=False, rescuer__profile__hide=False).first()
+        if not pet:
+            return Response("No such pet exists", status=status.HTTP_404_NOT_FOUND)
+        profile = request.user.profile
+        if profile.job != "Owner":
+            return Response({"message": "You can only swipe Owners not pets"}, status=status.HTTP_400_BAD_REQUEST)
+        OwnerSwipe.objects.create(owner=request.user.profile, pet=pet)
+        if request.data.get('type') == "Liked":
+            pet.swipes.add(profile)
+            profile = pet.rescuer.profile
+            if profile.reg_token:
+                sendnotif(profile.reg_token, "Your Pet has been swiped!!!",
+                          f"Your pet has been swiped by {request.user.profile.name}")
+            if request.user.profile.swipes.others.filter(id=profile.id).exists():
+                chatroom = Chatroom.objects.filter(users__id=request.user.id).filter(
+                    users__id=profile.user.id).first()
+                pets = pet.rescuer.rescued_pets.filter(
+                    swipes__id=request.user.profile.id)
+                if not chatroom:
+                    chatroom = Chatroom.objects.create()
+                    chatroom.users.add(request.user, profile.user)
+                if profile.reg_token:
+                    sendnotif(profile.reg_token, "You have been Matched!!!",
+                              f"You have been matched with {request.user.profile.name}")
+                if request.user.profile.reg_token:
+                    sendnotif(request.user.profile.reg_token, "You Have a Match!!!",
+                              f"You have been matched with {profile.name}")
+                return Response({"message": "Pet Matched", "chatroom": chatroom.static_id, "pets": PetListSerializer(pets, many=True).data}, status=status.HTTP_200_OK)
+        return Response({"message": "Pet Swiped"}, status=status.HTTP_200_OK)
 
 
 class LikedPeopleAPIView(APIView):
 
     def get(self, request):
         if request.user.profile.job == "Owner":
-            profiles = request.user.profile.swipes.others.exclude(user__rescued_pets__swipes__id=request.user.profile.id).filter(hide=False)
+            profiles = request.user.profile.swipes.others.exclude(
+                user__rescued_pets__swipes__id=request.user.profile.id).filter(hide=False)
             pets = Pet.objects.filter(rescuer__profile__in=profiles)
             return Response(PetListSerializer(pets, many=True).data)
         elif request.user.profile.job == "Rescuer":
@@ -295,7 +315,8 @@ class UpdatePetQuestionAPIView(APIView):
     def patch(self, request, pet_id):
         id = request.data.get('id')
         answer = request.data.get('answer')
-        pet = Pet.objects.get(id=pet_id, rescuer=request.user, adopted=False, is_deleted=False)
+        pet = Pet.objects.get(id=pet_id, rescuer=request.user,
+                              adopted=False, is_deleted=False)
         data = pet.data
         data = json.loads(data)
         data[id]['answer'] = answer
@@ -305,16 +326,16 @@ class UpdatePetQuestionAPIView(APIView):
         return Response({"message": "success"}, status=status.HTTP_200_OK)
 
 
-
 class SendNotifAPIView(APIView):
     permission_classes = []
     authentication_classes = []
 
     def post(self, request):
-        sendnotif(request.data.get('reg_token'), request.data.get('title'), request.data.get('body'))
+        sendnotif(request.data.get('reg_token'), request.data.get(
+            'title'), request.data.get('body'))
         return Response({"message": "success"}, status=status.HTTP_200_OK)
 
-    
+
 class PetRescuerAdoptAPIView(APIView):
 
     def patch(self, request, pk):
@@ -324,3 +345,20 @@ class PetRescuerAdoptAPIView(APIView):
         pet.adopted = not pet.adopted
         pet.save()
         return Response({"message": "success"}, status=status.HTTP_200_OK)
+
+
+class ReportUserAPIView(APIView):
+
+    def post(self, request, pk):
+        user: User = User.objects.filter(id=pk).first()
+        if not user:
+            return Response("No such User exists", status=status.HTTP_404_NOT_FOUND)
+        if user == request.user:
+            return Response("You cannot report yourself", status=status.HTTP_400_BAD_REQUEST)
+        if Report.objects.filter(reported_by=request.user, reported=user).exists():
+            return Response("You have already reported this user", status=status.HTTP_400_BAD_REQUEST)
+        report = Report.objects.create(
+            reported_by=request.user, reported=user, reason=request.data.get('reason'))
+        message = f"{user.profile.name} has been reported by {request.user.profile.name} for {request.data.get('reason')}"
+        send_mail(["customercare@mylopaws.com"], "User Reported", message)
+        return Response(ReportSerializer(report).data, status=status.HTTP_201_CREATED)

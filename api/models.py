@@ -29,3 +29,17 @@ class Pet(models.Model):
     adopted = models.BooleanField(default=False)
     is_deleted = models.BooleanField(default=False)
     swipes = models.ManyToManyField(Profile, blank=True, related_name="pet_swipes")
+
+
+class Report(models.Model):
+    reported_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reported_by')
+    reported = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reported')
+    reason = models.CharField(max_length=100)
+    is_deleted = models.BooleanField(default=False)
+
+
+class OwnerSwipe(models.Model):
+    pet = models.ForeignKey(Pet, on_delete=models.CASCADE,
+                            related_name='owner_swipes')
+    owner = models.ForeignKey(Profile, on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)

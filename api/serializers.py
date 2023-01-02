@@ -1,7 +1,7 @@
 from xml.dom import ValidationErr
 import json
 from rest_framework import serializers
-from .models import PetImage, PetType, Pet
+from .models import PetImage, PetType, Pet, Report
 import json
 
 class PetTypeSerializer(serializers.ModelSerializer):
@@ -90,3 +90,12 @@ class PetDetailSerializer(serializers.ModelSerializer):
         for image in images:
             links.append({"path": image.image.url, "id": image.id})
         return links
+
+class ReportSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Report
+        fields = ('id', 'reported_by', 'reported', 'reason')
+        read_only_fields = ('id', 'reporter')
+
+    def save(self, validated_data):
+        return Report.objects.create(**validated_data, reporter=self.context['request'].user)
