@@ -33,8 +33,6 @@ class QuestionAPIView(APIView):
             '2': {'question': 'What is your Age?', 'type': 'number'},
             '3': {'question': 'What is your Email?', 'type': 'input'},
             '4': {'question': 'Add a picture of yourself', 'type': 'images'},
-            '5': {'question': 'What species is it?', 'options': ['Dog', 'Cat'], 'type': 'MCQ'},
-            '6': {'question': 'What is the name of your pet', 'type': 'input'},
             '7': {'question': 'What is the age of the pet in months?', 'type': 'number'},
             '8': {'question': 'Add 3-4 pictures of your pet', 'type': 'images'},
             '10': {'question': 'Is the pet vaccinated?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
@@ -56,7 +54,6 @@ class QuestionAPIView(APIView):
             '3': {'question': 'What is your Email?', 'type': 'input'},
             '4': {'question': 'In your absence, will you have an arrangement for someone to take care of your pet?', 'type': 'input'},
             '5': {'question': 'Do you live in owned or rented accommodation?', 'type': 'input'},
-            '6': {'question': 'Does anyone in home have pet allergies?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
             '7': {'question': 'Are you a previous pet parent?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
             '8': {'question': 'Is everyone in your family happy with you bringing a pet home?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
             '9': {'question': 'Do you have a rough idea on the expenses incurred to manage a pet?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
@@ -94,6 +91,26 @@ class QuestionAPIView(APIView):
         elif job == 'pet':
             return Response(pet_questions)
         return Response({'message': 'Invalid job'}, status=status.HTTP_400_BAD_REQUEST)
+
+
+class SuggestionsAPIView(APIView):
+    authentication_classes = []
+    permission_classes = []
+
+    def get(self, request):
+        job = request.data.get("job")
+        if job == "Rescuer":
+            data = {
+                "message":["sugs", "sugs"]
+            }
+            return Response(data)
+        elif job == "Adopter":
+            data = {
+                "message":["sugs", "sugs"]
+            }
+            return Response(data)
+        else:
+            return Response("Invalid Job")
 
 
 class PetTypeAPIView(generics.ListAPIView):
@@ -211,8 +228,7 @@ class AddSwipeOwnerAPIView(APIView):
             return Response({"message": "You can only swipe Owners"}, status=status.HTTP_400_BAD_REQUEST)
         profile.swipes.others.add(request.user.profile)
         if profile.reg_token:
-            sendnotif(profile.reg_token, "You have been swiped!!!",
-                      f"You have been swiped by {request.user.profile.name}")
+            sendnotif(profile.reg_token, "You have been swiped!!!", f"You have been swiped by {request.user.profile.name}")
         pets = request.user.rescued_pets.filter(swipes__id=user.profile.id)
         if pets.exists():
             chatroom = Chatroom.objects.filter(users__id=request.user.id).filter(

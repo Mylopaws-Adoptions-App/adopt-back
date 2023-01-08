@@ -12,6 +12,7 @@ urlpatterns = [
     path('pet_type/', PetTypeAPIView.as_view(), name='pet_type'),
     path('pet/', PetListAPIView.as_view(), name='pet_list'),
     path('pet/owner/<int:pk>/', PetAddOwnerAPIVIew.as_view(), name='pet_owner'),
+    path("suggestion/", SuggestionsAPIView.as_view()),
     path('swipe/add_owner/<int:pk>/', AddSwipeOwnerAPIView.as_view(), name='pet_owner'),
     path('swipe/add_pet/<int:pk>/', AddSwipePetAPIView.as_view(), name='pet_owner'),
     path('pet/adopt/<int:pk>/', PetAdoptOwnerAPIVIew.as_view(), name='pet_owner'),
