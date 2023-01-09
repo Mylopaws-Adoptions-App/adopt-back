@@ -101,12 +101,18 @@ class SuggestionsAPIView(APIView):
         job = request.data.get("job")
         if job == "Rescuer":
             data = {
-                "message":["sugs", "sugs"]
+                "message": ["Do you want to start coming for a few weekends to meet the pup in similar surroundings? It will help getting the pup familiarised.", 
+                "It will help to get a trainer who can help you. Mylopaws Team will be able to help you!",
+                "If you want any medical consultation, Mylopaws is partnered with top hospitals across the city and will be able to give you good offers.",
+                ]
             }
             return Response(data)
         elif job == "Adopter":
             data = {
-                "message":["sugs", "sugs"]
+                "message": ["Can I start coming for a few weekends to meet the pup in your home? It will help getting the pup familiarised.",
+                            "Can we meet at hospitals registered with Mylopaws for an easier adoption process?"
+                            "I am a new pet parent. Can I keep talking to you as I start my pet parent journey?"
+                           ]
             }
             return Response(data)
         else:
