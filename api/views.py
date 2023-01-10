@@ -57,11 +57,11 @@ class QuestionAPIView(APIView):
             '3': {'question': 'What is your Email?', 'type': 'input'},
             '4': {'question': 'Are you a previous pet parent? ', 'type': 'input'},
             '5': {'question': 'Do you live in owned or rented accommodation?', 'type': 'input'},
-            '7': {'question': 'Is everyone in your family happy with you bringing a pet home?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
-            '8': {'question': 'Will your pet be mostly indoors or outdoors during the day?', 'type': 'description'},
-            '9': {'question': "In your absence, will you have an arrangement for someone to take care of your pet?", "type": "input"},
-            '10': {'question': 'Do you have a rough idea on the expenses incurred to manage a pet?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
-            '11': {'question': 'Do you travel frequently?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
+            '6': {'question': 'Is everyone in your family happy with you bringing a pet home?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
+            '7': {'question': 'Will your pet be mostly indoors or outdoors during the day?', 'type': 'description'},
+            '8': {'question': "In your absence, will you have an arrangement for someone to take care of your pet?", "type": "input"},
+            '9': {'question': 'Do you have a rough idea on the expenses incurred to manage a pet?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
+            '10': {'question': 'Do you travel frequently?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
         }
 
         pet_questions = {
