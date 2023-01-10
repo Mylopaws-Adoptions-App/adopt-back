@@ -42,11 +42,11 @@ class QuestionAPIView(APIView):
             '11': {'question': 'Is the pet dewormed?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
             '12': {'question': 'Tell us a bit about the history of the pup/kitten', 'type': 'description'},
             '13': {'question': 'Is the pup/kitten friendly with other animals?', 'type': 'description'},
-            '14': {'question': 'What is his/her favourite food?', 'type': 'description'},
+            '14': {'question': 'What is his/her favourite food?', 'type': 'input'},
             '15': {'question': 'Is the pup/kitten child friendly / stranger friendly?', 'type': 'description'},
-            '16': {'question': 'Is the pawchild trained?', 'type': 'Boolean'},
-            '17': {'question': 'Does the pawchild have separation anxiety from you?', 'type': 'Boolean'},
-            '18': {'question': 'If the pup/kitten is outdoors, will he/she be independent or dependent on the pet parent?', 'type': 'description'},
+            '16': {'question': 'Is the pawchild trained?', 'type': 'input'},
+            '17': {'question': 'Does the pawchild have separation anxiety from you?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
+            '18': {'question': 'If the pup/kitten is outdoors, will he/she be independent or dependent on the pet parent?', 'type': 'input'},
             '19': {'question': 'Any other behavioral traits you would like to mention?', 'type': 'description'},
 
         }
@@ -76,11 +76,11 @@ class QuestionAPIView(APIView):
             '11': {'question': 'Is the pet dewormed?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
             '12': {'question': 'Tell us a bit about the history of the pup/kitten', 'type': 'description'},
             '13': {'question': 'Is the pup/kitten friendly with other animals?', 'type': 'description'},
-            '14': {'question': 'What is his/her favourite food?', 'type': 'description'},
+            '14': {'question': 'What is his/her favourite food?', 'type': 'input'},
             '15': {'question': 'Is the pup/kitten child friendly / stranger friendly?', 'type': 'description'},
-            '16': {'question': 'Is the pawchild trained?', 'type': 'Boolean'},
-            '17': {'question': 'Does the pawchild have separation anxiety from you?', 'type': 'Boolean'},
-            '18': {'question': 'If the pup/kitten is outdoors, will he/she be independent or dependent on the pet parent?', 'type': 'description'},
+            '16': {'question': 'Is the pawchild trained?', 'type': 'input'},
+            '17': {'question': 'Does the pawchild have separation anxiety from you?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
+            '18': {'question': 'If the pup/kitten is outdoors, will he/she be independent or dependent on the pet parent?', 'type': 'input'},
             '19': {'question': 'Any other behavioral traits you would like to mention?', 'type': 'description'},
         }
         job = self.request.query_params.get('job', None)
