@@ -63,6 +63,7 @@ class QuestionAPIView(APIView):
             '9': {'question': "In your absence, will you have an arrangement for someone to take care of your pet?", "type": "input"},
             '10': {'question': 'Do you have a rough idea on the expenses incurred to manage a pet?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
             '11': {'question': 'Do you travel frequently?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
+            '12': {'question': 'Are you okay with a 10-12 year commitment which comes with having a pet in your life?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
         }
 
         pet_questions = {
