@@ -278,10 +278,10 @@ class AddSwipePetAPIView(APIView):
                     chatroom.users.add(request.user, profile.user)
                 if profile.reg_token:
                     sendnotif(profile.reg_token, "You have been Matched!!!",
-                              f"You have been matched with {request.user.profile.name}")
+                              f"{profile.name}, You have been matched with {request.user.profile.name}")
                 if request.user.profile.reg_token:
                     sendnotif(request.user.profile.reg_token, "You Have a Match!!!",
-                              f"You have been matched with {profile.name}")
+                              f"{request.user.profile.name}, You have been matched with {profile.name}")
                 return Response({"message": "Pet Matched", "chatroom": chatroom.static_id, "pets": PetListSerializer(pets, many=True).data}, status=status.HTTP_200_OK)
         return Response({"message": "Pet Swiped"}, status=status.HTTP_200_OK)
 
