@@ -34,7 +34,7 @@ class QuestionAPIView(APIView):
             '3': {'question': 'What is your Email?', 'type': 'input'},
             '4': {'question': 'Add a picture of yourself', 'type': 'images'},
             '5': {'question': 'What species is it?', 'options': ['Dog', 'Cat'], 'type': 'MCQ'},
-            '6': {'question':"Pet Name?", 'type':'input'},
+            '6': {'question': "What is the name of your pet?", 'type':'input'},
             '7': {'question': 'What is the age of the pet in months?', 'type': 'number'},
             '8': {'question': 'Add 3-4 pictures of your pet', 'type': 'images'},
             '9': {'question': 'Does the pawchild have separation anxiety from you?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
@@ -48,7 +48,6 @@ class QuestionAPIView(APIView):
             '17': {'question': 'Does the pawchild have separation anxiety from you?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
             '18': {'question': 'If the pup/kitten is outdoors, will he/she be independent or dependent on the pet parent?', 'type': 'input'},
             '19': {'question': 'Any other behavioral traits you would like to mention?', 'type': 'description'},
-
         }
 
         adopter_questions = {
@@ -57,10 +56,10 @@ class QuestionAPIView(APIView):
             '3': {'question': 'What is your Email?', 'type': 'input'},
             '4': {'question': 'Add a picture of yourself', 'type': 'images'},
             '5': {'question': 'Are you a previous pet parent? ', 'type': 'input'},
-            '6': {'question': 'Do you live in owned or rented accommodation?', 'type': 'input'},
+            '6': {'question': 'What type of accomodation do you live in?', 'options': ['Owned', 'Rented'], 'type': 'MCQ'},
             '7': {'question': 'Is everyone in your family happy with you bringing a pet home?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
             '8': {'question': 'Will your pet be mostly indoors or outdoors during the day?', 'type': 'description'},
-            '9': {'question': "In your absence, will you have an arrangement for someone to take care of your pet?", "type": "input"},
+            '9': {'question': "In your absence, will you have an arrangement for someone to take care of your pet?", 'type': 'input'},
             '10': {'question': 'Do you have a rough idea on the expenses incurred to manage a pet?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
             '11': {'question': 'Do you travel frequently?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
             '12': {'question': 'Are you okay with a 10-12 year commitment which comes with having a pet in your life?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
@@ -68,7 +67,7 @@ class QuestionAPIView(APIView):
 
         pet_questions = {
             '5': {'question': 'What species is it?', 'options': ['Dog', 'Cat'], 'type': 'MCQ'},
-            '6': {'question': "Pet Name?", 'type': 'input'},
+            '6': {'question': "What is the name of your pet?", 'type': 'input'},
             '7': {'question': 'What is the age of the pet in months?', 'type': 'number'},
             '8': {'question': 'Add 3-4 pictures of your pet', 'type': 'images'},
             '9': {'question': 'Does the pawchild have separation anxiety from you?', 'options': ['Yes', 'No'], 'type': 'Boolean'},
