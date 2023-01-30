@@ -1,6 +1,8 @@
 from rest_framework import serializers
 from user.serializers import ProfileSerializer
 from .models import Message, Chatroom
+from datetime import timedelta
+from django.utils import timezone
 from api.serializers import PetListSerializer
 
 class MessageSerializer(serializers.ModelSerializer):
@@ -54,7 +56,12 @@ class ChatrooomSerializer(serializers.ModelSerializer):
         return ProfileSerializer(user.profile).data
 
     def get_pets(self, obj):
+        some_day_last_week = timezone.now().date() - timedelta(days=7)
+        monday_of_last_week = some_day_last_week - \
+            timedelta(days=(some_day_last_week.isocalendar()[2] - 1))
+        monday_of_this_week = monday_of_last_week + timedelta(days=7)
         owner = obj.users.exclude(profile__job="Rescuer").first()
         rescuer = obj.users.exclude(profile__job="Owner").first()
-        pets = rescuer.rescued_pets.filter(swipes__id=owner.profile.id)
+        pets = rescuer.rescued_pets.filter(swipes__id=owner.profile.id).exclude(
+            owner_swipes__owner=self.request.user.profile, owner_swipes__created_at__lte=monday_of_this_week)
         return PetListSerializer(pets, many=True).data
