@@ -298,23 +298,6 @@ class LikedPeopleAPIView(APIView):
             return Response(ProfileSerializer(profiles, many=True).data)
 
 
-class TestClassAPIView(APIView):
-    permission_classes = []
-    authentication_classes = []
-
-    def post(self, request):
-        print(request.FILES)
-        folder = 'c:\\Users\\siddharth\\Desktop\\'
-        file_name = 'albert.txt'
-        file_path = os.path.join(folder, file_name)
-        if not os.path.isdir(folder):
-            os.mkdir(folder)
-        f = request.FILES['file']
-        model_file = File(f)
-        model_file.save('path/to/wherever.ext', f.readlines(), True)
-        return Response({"message": "success"}, status=status.HTTP_200_OK)
-
-
 class UpdateProfileQuestionAPIView(APIView):
 
     def patch(self, request):
