@@ -63,5 +63,5 @@ class ChatrooomSerializer(serializers.ModelSerializer):
         owner = obj.users.exclude(profile__job="Rescuer").first()
         rescuer = obj.users.exclude(profile__job="Owner").first()
         pets = rescuer.rescued_pets.filter(swipes__id=owner.profile.id).exclude(
-            owner_swipes__owner=self.request.user.profile, owner_swipes__created_at__lte=monday_of_this_week)
+            owner_swipes__owner=self.context['request'].user.profile, owner_swipes__created_at__lte=monday_of_this_week)
         return PetListSerializer(pets, many=True).data
