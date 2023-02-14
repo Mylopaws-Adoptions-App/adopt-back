@@ -22,13 +22,11 @@ urlpatterns = [
     path('chatroom/list/', ChatRoomListAPIView.as_view(), name='chatroom_list'),
     path('chatroom/', ChatRoomDetailAPIView.as_view(), name='chatroom_detail'),
     path('question/', QuestionAPIView.as_view(), name='question'),
-    path('test/', TestClassAPIView.as_view(), name='question'),
     path('pet/<int:id>/', PetDetailAPIView.as_view(), name='pet_detail'),
     path('user/reg/', UpdateRegToken.as_view(), name='reg_token'),
     path('liked_people/', LikedPeopleAPIView.as_view()),
     path('update_question/', UpdateProfileQuestionAPIView.as_view()),
     path('update_question_pet/<int:pet_id>/', UpdatePetQuestionAPIView.as_view()),
-    path('sendNotif/', SendNotifAPIView.as_view()),
     path('rescuer_adopt/<int:pk>/', PetRescuerAdoptAPIView.as_view()),
     path('report/<int:pk>/', ReportUserAPIView.as_view()),
 ]
