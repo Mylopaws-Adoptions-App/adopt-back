@@ -293,8 +293,7 @@ class LikedPeopleAPIView(APIView):
             pets = Pet.objects.filter(rescuer__profile__in=profiles)
             return Response(PetListSerializer(pets, many=True).data)
         elif request.user.profile.job == "Rescuer":
-            profiles = Profile.objects.filter(pet_swipes__rescuer=request.user).exclude(
-                swipes__others__id=request.user.profile.id).filter(hide=False)
+            profiles = Profile.objects.filter(pet_swipes__rescuer=request.user).filter(hide=False)
             return Response(ProfileSerializer(profiles, many=True).data)
 
 
@@ -325,16 +324,6 @@ class UpdatePetQuestionAPIView(APIView):
         data = json.dumps(data)
         pet.data = data
         pet.save()
-        return Response({"message": "success"}, status=status.HTTP_200_OK)
-
-
-class SendNotifAPIView(APIView):
-    permission_classes = []
-    authentication_classes = []
-
-    def post(self, request):
-        sendnotif(request.data.get('reg_token'), request.data.get(
-            'title'), request.data.get('body'))
         return Response({"message": "success"}, status=status.HTTP_200_OK)
 
 
