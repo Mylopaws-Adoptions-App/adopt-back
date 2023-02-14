@@ -288,12 +288,11 @@ class LikedPeopleAPIView(APIView):
 
     def get(self, request):
         if request.user.profile.job == "Owner":
-            profiles = request.user.profile.swipes.others.exclude(
-                user__rescued_pets__swipes__id=request.user.profile.id).filter(hide=False)
-            pets = Pet.objects.filter(rescuer__profile__in=profiles)
+            profiles = request.user.profile.swipes.others.filter(hide=False)
+            pets = Pet.objects.filter(rescuer__profile__in=profiles).distinct()
             return Response(PetListSerializer(pets, many=True).data)
         elif request.user.profile.job == "Rescuer":
-            profiles = Profile.objects.filter(pet_swipes__rescuer=request.user).filter(hide=False)
+            profiles = Profile.objects.filter(pet_swipes__rescuer=request.user).filter(hide=False).distinct()
             return Response(ProfileSerializer(profiles, many=True).data)
 
 
