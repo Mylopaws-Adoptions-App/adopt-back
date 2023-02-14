@@ -123,6 +123,7 @@ class PetTypeAPIView(generics.ListAPIView):
 
 class OwnerListAPIView(generics.ListAPIView):
     serializer_class = ProfileSerializer
+    pagination_class = None
 
     def get_queryset(self):
         return Profile.objects.filter(job="Owner", hide=False)
