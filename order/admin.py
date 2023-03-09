@@ -1,9 +1,10 @@
 from django.contrib import admin
-from .models import DeliveryCost, Order, OrderAddress
+from .models import DeliveryCost, Order, OrderAddress, OrderItem
 from django.urls import path, include
 
+
 class DeliveryCostAdmin(admin.ModelAdmin):
-    list_display = ('delivery_cost', 'description', )
+    list_display = ('delivery_cost', 'description',)
 
     def has_add_permission(self, request):
         return False
@@ -11,14 +12,37 @@ class DeliveryCostAdmin(admin.ModelAdmin):
     def has_delete_permission(self, request, obj=None):
         return False
 
+
 class OrderAdmin(admin.ModelAdmin):
     list_display = ('order_id', 'user', 'payable_amount', 'ordered_date', 'order_status',)
-    readonly_fields = ('order_id', 'patym_order_uid', 'user', 'payable_amount', 'ordered_date', 'mrp_total','delivery_cost','discount_coupon_amount',
-                       'coupon','shipping_address','get_order_address_fullname')
+    readonly_fields = (
+    'order_id', 'patym_order_uid', 'user', 'payment_status', 'payable_amount', 'ordered_date', 'mrp_total',
+    'delivery_cost', 'discount_coupon_amount', 'coupon', 'shipping_address', 'full_shipping_address')
 
-    def get_order_address_fullname(self, obj):
-         subject_object = OrderAddress.objects.get(id=obj.order_id)
-         return str(subject_object.classes_category.category_title)
+    search_fields = ('patym_order_uid', 'order_id')
+
+    def full_shipping_address(self, obj):
+        order_add_obj = OrderAddress.objects.get(order=obj.id)
+        print(order_add_obj)
+        # return str(order_address_object.fullname)
+
+        if order_add_obj.address_type == 1:
+            address_type = 'Home'
+        elif order_add_obj.address_type == 2:
+            address_type = 'Work'
+        else:
+            address_type = 'Other'
+
+        return "{} \n {}  {}  {} {} \n {}, {}, {}\n Mobile - {} \n Address type - {}".format(order_add_obj.fullname,
+                                                                                             order_add_obj.house_no,
+                                                                                             order_add_obj.address1,
+                                                                                             order_add_obj.address2,
+                                                                                             order_add_obj.zip_code,
+                                                                                             order_add_obj.city,
+                                                                                             order_add_obj.state,
+                                                                                             order_add_obj.country,
+                                                                                             order_add_obj.mobile_no,
+                                                                                             address_type)
 
     def has_add_permission(self, request):
         return False
@@ -33,34 +57,13 @@ class OrderAdmin(admin.ModelAdmin):
         #     return ['mrp_total']
         return self.readonly_fields
 
-    # def get_urls(self):
-    #     from django.urls import path
-    #     urls = super().get_urls()
-    #     urls += [
-    #         path('my_view/', self.admin_view(some_view))
-    #     ]
-    #     return urls
-    # def list_view(self, request):
-    #     # questions = Question.objects.filter(topic__icontains = 1)
-    #     questions = Order.objects.all()
-    #     return render_to_response('admin/question_list.html', {'questions': questions})
+    def get_queryset(self, request):
+        order = super(OrderAdmin, self).get_queryset(request)
+        if request.user.is_superuser:
+            return order
+        else:
+            return order.filter(order_details__seller=request.user).distinct()
 
-
-    # question_list = staff_member_required(question_list)
-    # def get_urls(self):
-    #     from django.urls import path
-    #     urls = super(OrderAdmin, self).get_urls()
-    #     list_urls =  path('', r'^list/$', self.list_view()),
-    #     # path('my-cart-items/', MyCartItemsAPIView.as_view(), name='get_my_cart_items'),
-    #     # list_urls = patterns('', r'^list/$', self.list_view())
-    #
-    #     return list_urls + urls
-
-    # def get_urls(self):
-    #     from django.urls import path
-    #     urls = super(OrderAdmin, self).get_urls()
-    #     custom_urls = path(r'desired/path$', self.admin_view(organization_admin.preview), name="preview")
-    #     return urls + custom_urls
 
 # Register your models here.
 admin.site.register(DeliveryCost, DeliveryCostAdmin)

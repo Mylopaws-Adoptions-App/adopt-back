@@ -11,6 +11,7 @@ User = get_user_model()
 
 order_state_list = [
     ('pending', 'Pending'),
+    ('confirmed', 'Confirmed'),
     ('processing', 'Processing'),
     ('dispatched', 'Dispatched'),
     ('delivered', 'Delivered'),
@@ -35,9 +36,9 @@ class Order(models.Model):
     shipping_address = models.ForeignKey(
         Address, related_name='shipping_address', on_delete=models.SET_NULL, blank=True, null=True)
     payment_status = models.CharField("Payment Status", max_length=50,
-                                      choices=[('Pending', 'pending'),
-                                               ('Verified', 'verified'),
-                                               ('Failed', 'failed')],
+                                      choices=[('Pending', 'Pending'),
+                                               ('Verified', 'Verified'),
+                                               ('Failed', 'Failed')],
                                       default="pending")
     coupon = models.ForeignKey(
         Coupon, on_delete=models.SET_NULL, blank=True, null=True)

@@ -3,6 +3,9 @@ import uuid
 from user.models import Profile
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
+from django.template.defaultfilters import slugify
+from django.contrib.auth import get_user_model
+User = get_user_model()
 
 ORDER_STATUS = [
     ("Pending", "Pending"),
@@ -10,15 +13,68 @@ ORDER_STATUS = [
     ("Completed", "Completed"),
 ]
 
+
 # Create your models here.
 class Category(models.Model):
     name = models.CharField(max_length=50)
     description = models.TextField()
-    is_service = models.BooleanField()
+    parent = models.ForeignKey("self", related_name='cat_subcat', on_delete=models.CASCADE, null=True, blank=True)
+    category_img = models.FileField(upload_to='category/')
+    # is_service = models.BooleanField()
+
+    # def __str__(self):
+    #     return self.name
+    def __str__(self):
+        full_path = [self.name]
+        k = self.parent
+        while k is not None:
+            full_path.append(k.name)
+            k = k.parent
+        return ' -> '.join(full_path[::-1])
+
+class Brand(models.Model):
+    name = models.CharField(max_length=50)
+    is_deleted = models.BooleanField(choices=((True, 'YES'), (False, 'NO')), default=False)
 
     def __str__(self):
         return self.name
 
+class WeightUnit(models.Model):
+    name = models.CharField(max_length=50)
+
+    def __str__(self):
+        return self.name
+
+class Product(models.Model):
+    name = models.CharField(max_length=100)
+    description = models.TextField()
+    category = models.ForeignKey(Category, on_delete=models.CASCADE, related_name='product_category')
+    # subcategory = models.ForeignKey(Category, on_delete=models.CASCADE, related_name='product_subcategory')
+    price = models.DecimalField(max_digits=6, decimal_places=2)
+    quantity = models.IntegerField()
+    weight = models.FloatField()
+    weight_unit = models.ForeignKey(WeightUnit, on_delete=models.CASCADE, related_name='weight_unit')
+    static_id = models.UUIDField(max_length=48, unique=True, default=uuid.uuid4, editable=False)
+    product_type = models.BooleanField(choices=((True, 'VEG'), (False, 'NON VEG')))
+    brand = models.ForeignKey(Brand, blank=True, on_delete=models.CASCADE, related_name='brand_product')
+    product_img = models.FileField(upload_to='productsList/')
+    is_deleted = models.BooleanField(default=False)
+    seller = models.ForeignKey(User, on_delete=models.CASCADE, related_name='seller_product')
+    # class Meta:
+    #     abstract = True
+
+    def __str__(self):
+        return self.name
+
+
+class ProductImages(models.Model):
+    product = models.ForeignKey(Product, default=None, on_delete=models.CASCADE, related_name='product_images',)
+    image = models.FileField(upload_to='products/')
+
+    def __str__(self):
+        return self.image.url
+
+'''
 class Tag(models.Model):
     name = models.CharField(max_length=50)
 
@@ -36,8 +92,6 @@ class Item(models.Model):
     class Meta:
         abstract = True
 
-
-
 class Consumable(Item):
     pass
 
@@ -47,7 +101,6 @@ class Consumable(Item):
                 break
             self.static_id = uuid.uuid4()
         super().save(*args, **kwargs)
-
 
 class Service(Item):
     doctor_name = models.CharField(max_length=50)
@@ -60,8 +113,7 @@ class Service(Item):
             self.static_id = uuid.uuid4()
         super().save(*args, **kwargs)
 
-    
-class Order(models.Models):
+class Order(models.Model):
     user = models.ForeignKey(Profile, on_delete=models.CASCADE)
     content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
     object_id = models.PositiveIntegerField()
@@ -80,3 +132,4 @@ class Order(models.Models):
         indexes = [
             models.Index(fields=["content_type", "object_id"]),
         ]
+'''

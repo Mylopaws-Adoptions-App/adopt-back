@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Profile
+from .models import Profile, Address
 from dj_rest_auth.models import TokenModel
 from api.serializers import PetListSerializer
 import json
@@ -52,3 +52,9 @@ class CustomTokenSerializer(serializers.ModelSerializer):
         if not profile:
             profile = Profile.objects.create(user=obj.user)
         return ProfileSerializer(profile).data
+
+class AddressSerializer(serializers.ModelSerializer):
+    user = serializers.ReadOnlyField(source='user.username')
+    class Meta:
+        model = Address
+        fields = '__all__'

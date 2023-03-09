@@ -13,33 +13,14 @@ from django.db.models import Sum, Count
 from rest_framework.views import APIView
 import datetime
 import uuid
+from payments.models import PaymentTransaction
+from payments.serializers import CreateTransactionSerializer
+from utils.sendsms import send_sms
 
 
-# import subprocess
-# import sys
-
-# subprocess.check_call([sys.executable, '-m', 'pip', 'install', 'paytmchecksum'])
-
-# Create your views here.
 class ListCreateItemsAPIView(generics.CreateAPIView):
-    # class ListCreateItemsAPIView(generics.ListCreateAPIView):
     serializer_class = OrderItemSerializer
     queryset = OrderItem.objects.all()
-
-    # def list(self, request, *args, **kwargs):
-    #     queryset = OrderItem.objects.filter(user=self.request.user, order__isnull=True)
-    #     data={}
-    #     data['total_amount'] = queryset.aggregate(Sum('order_amount'))['order_amount__sum']
-    #     page = self.paginate_queryset(queryset)
-    #     if page is not None:
-    #         serializer = self.get_serializer(page, many=True)
-    #         data['results'] = serializer.data
-    #         return self.get_paginated_response(data)
-    #
-    #     serializer = self.get_serializer(queryset, many=True)
-    #     data['total_amount'] = 'summary'
-    #     data['results'] = serializer.data
-    #     return Response(data)
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
@@ -90,6 +71,22 @@ class OrderCancelAPIView(generics.UpdateAPIView):
         serializer = self.get_serializer(instance, data=data, partial=True)
 
         if serializer.is_valid():
+            try:
+                seller = instance.order_details.all().distinct('seller')
+                if seller.count() > 0:
+                    seller_info = seller[0].seller
+                    buyer_info = seller[0].user
+                    if seller_info.is_seller:
+                        customer_name = buyer_info.first_name + " " + buyer_info.last_name
+                        msg = 'The order by ' + customer_name \
+                              + ' is cancelled. Order id is: ' + instance.order_id \
+                              + '. Please take necessary steps and update the progress in your seller account'
+                        phone = str(seller_info.username)
+                        print(phone, msg)
+                        send_sms(phone, msg)
+            except Exception as e:
+                print(e)
+
             serializer.save()
             return Response({"success": "Order has cancelled successfully"}, status=status.HTTP_200_OK)
         else:
@@ -137,9 +134,12 @@ class OrderCheckOutAPIView(generics.CreateAPIView):
             try:
                 coupons_obj = Coupon.objects.get(user=self.request.user, code=post_mutable['coupon_code'],
                                                  redeemed_status=False)
+                print(coupons_obj.id)
                 post_mutable['coupon'] = coupons_obj.id
                 response['discount_coupon_amount'] = round(
                     ((response['mrp_total'] * coupons_obj.discount_value) / 100), 2)
+                coupons_obj.redeemed_status = True
+                coupons_obj.save()
             except Exception as e:
                 print(e)
                 return Response({"error": "Coupon code is imaginary."}, status=status.HTTP_400_BAD_REQUEST)
@@ -175,20 +175,14 @@ class OrderCheckOutAPIView(generics.CreateAPIView):
                     shipping_address_serializer['user'] = self.request.user
                     OrderAddress.objects.create(**shipping_address_serializer)
 
-                    # quantity subtract from product table
-                    # for i in orderitem:
-                    #     quantity = i.product.quantity - i.quantity
-                    #     Product.objects.filter(id=i.product.id).update(quantity=quantity)
                     try:
                         order_item_update = OrderItem.objects.filter(user=self.request.user, order__isnull=True,
                                                                      seller_id=i['seller_id'])
                         order_item_update.update(order=serializer.data['id'])
                     except Exception as e:
                         print(e)
-                    # return Response(serializer.data, status=status.HTTP_201_CREATED)
                 else:
                     print(serializer.errors)
-                    # return Response(serializer.errors, status=status.HTTP_403_FORBIDDEN)
 
             order = Order.objects.filter(patym_order_uid=response['patym_order_uid'])
             response['payable_amount'] = order.aggregate(Sum('payable_amount'))['payable_amount__sum']
@@ -200,118 +194,8 @@ class OrderCheckOutAPIView(generics.CreateAPIView):
             print(e)
             return Response({"error": "Internal Server Error"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
-    # def post(self, request, *args, **kwargs):
-    #     requestData = self.request.data
-    #     if 'shipping_address' in requestData and requestData['shipping_address']:
-    #         pass
-    #     else:
-    #         return Response({"error": "Shipping Address is required."}, status=status.HTTP_400_BAD_REQUEST)
-    #
-    #     if 'billing_address' in requestData and requestData['billing_address']:
-    #         pass
-    #     else:
-    #         return Response({"error": "Billing Address is required."}, status=status.HTTP_400_BAD_REQUEST)
 
-    #
-    # serializer_class = OrderSerializer
-    # model = serializer_class.Meta.model
-    #
-    # def __init__(self):
-    #     self.cart_base_total_amount = 0
-    #     self.cart_final_total_amount = 0
-    #     self.campaign_discount_amounts = []
-    #     self.campaign_discount_amount = 0
-    #     self.coupon_discount_amount = 0
-    #     self.delivery_cost = 0
-    #     self.cart_items = []
-    #     self.discounts = {}
-    #     self.checkout_details = {'products': [], 'total': [], 'amount': []}
-    #
-    # def get_queryset(self):
-    #     # queryset = self.model.objects.filter(user=self.request.user)
-    #     # return queryset.order_by('-ordered_date')
-    #     return self.prepare_cart_for_checkout()
-    #
-    # def prepare_cart_for_checkout(self):
-    #     print("here-------")
-    #     self.cart_items = OrderItem.objects.filter(user=self.request.user)
-    #     # print(self.cart_items.count())
-    #     if not self.cart_items:
-    #         return False
-    #
-    #     self.calculate_cart_base_total_amount()
-    #     # self.get_delivery_cost()
-    #     # self.get_campaign_discounts()
-    #     self.get_coupon_discounts()
-    #     # self.calculate_discount_amounts()
-    #     # self.get_total_amount_after_discounts()
-    #     # self.prepare_checkout_details()
-    #
-    #     return self.checkout_details
-    #
-    # def get_delivery_cost(self):
-    #     delivery_helper = DeliveryCostHelper(cart_items=self.cart_items)
-    #     self.delivery_cost = delivery_helper.calculate_delivery_cost()
-    #
-    # def calculate_cart_base_total_amount(self):
-    #     for cart_item in self.cart_items:
-    #         self.cart_base_total_amount += cart_item.product.price * cart_item.quantity
-    #
-    # def get_coupon_discounts(self):
-    #     coupon_helper = CouponHelper(cart_total_amount=self.cart_base_total_amount)
-    #     self.discounts['coupons'] = coupon_helper.get_coupon_discounts()
-    #
-    # def get_campaign_discounts(self):
-    #     campaign_helper = CampaignHelper(self.cart_items)
-    #     self.discounts['campaigns'] = campaign_helper.get_campaign_discounts()
-    #
-    # def calculate_discount_amounts(self):
-    #
-    #     try:
-    #         for discount in self.discounts.get('campaigns', []):
-    #             if discount.discount_type == 'Amount':
-    #                 self.campaign_discount_amounts.append(discount.amount.get('amount'))
-    #
-    #             if discount.discount_type == 'Rate':
-    #                 self.campaign_discount_amounts.append((self.cart_base_total_amount *
-    #                                                        discount.amount.get('rate')) / 100)
-    #
-    #         for discount in self.discounts.get('coupons', []):
-    #             self.coupon_discount_amount = (self.cart_base_total_amount * discount.amount.get('rate')) / 100
-    #     except Exception as e:
-    #         print('Error when trying to calculating discount amounts {0}'.format(str(e)))
-    #
-    # def get_total_amount_after_discounts(self):
-    #
-    #     if len(self.campaign_discount_amounts) > 0:
-    #         self.campaign_discount_amount = max(self.campaign_discount_amounts)
-    #
-    #     self.cart_final_total_amount = self.cart_base_total_amount - (
-    #             self.campaign_discount_amount + self.coupon_discount_amount)
-    #
-    #     return self.cart_final_total_amount
-    #
-    # def prepare_checkout_details(self):
-    #     for cart_item in self.cart_items:
-    #         self.checkout_details['products'].append({'category_id': cart_item.item.category.id,
-    #                                                   'category_name': cart_item.item.category.title,
-    #                                                   'product_id': cart_item.item.id,
-    #                                                   'product_name': cart_item.item.title,
-    #                                                   'quantity': cart_item.quantity,
-    #                                                   'unit_price': cart_item.item.price})
-    #
-    #     self.checkout_details['total'].append({'total_price': self.cart_base_total_amount,
-    #                                            'total_discount':
-    #                                                self.campaign_discount_amount + self.coupon_discount_amount})
-    #
-    #     self.checkout_details['amount'].append({'total_amount': self.cart_final_total_amount,
-    #                                             'delivery_cost': self.delivery_cost})
-
-
-# class MyCartItemsAPIView(generics.ListAPIView):
 class MyCartItemsAPIView(APIView):
-    # serializer_class = OrderItemSerializer
-    # model = serializer_class.Meta.model
     def post(self, request, *args, **kwargs):
         try:
             couponCode = self.request.data.get("coupon_code", None)
@@ -343,4 +227,48 @@ class MyCartItemsAPIView(APIView):
             data['order_items'] = serializer.data
             return Response(data)
         except Exception as e:
+            print(e)
             return Response({"error": "Internal Server Error"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+class OrderProcessAPIView(generics.CreateAPIView):
+    serializer_class = CreateTransactionSerializer
+    queryset = PaymentTransaction.objects.all()
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
+
+
+class SendSMSAPIView(generics.RetrieveAPIView):
+    serializer_class = OrderListSerializer
+    model = serializer_class.Meta.model
+    lookup_field = 'order_id'
+    queryset = model.objects.all()
+
+    def get_queryset(self):
+        phone = self.request.GET.get('phone', None)
+        msg = self.request.GET.get('message', None)
+        try:
+            import boto3
+            from django.conf import settings
+            client = boto3.client(
+                "sns",
+                aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
+                aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
+                region_name=settings.AWS_SES_REGION_NAME,
+            )
+            # # sns = boto3.client('sns', region_name='ap-south-1')
+            number = '+91' + str(phone)
+            print(number, msg)
+
+            client.publish(PhoneNumber=number, Message=msg)
+
+            # send_sms(number, msg)
+
+            queryset = self.model.objects.filter(user=self.request.user, payment_status='Verified')
+            return queryset.order_by('-ordered_date')
+            # return Response({"success": "Paytm Order id is imaginary."}, status=status.HTTP_200_OK)
+
+        except Exception as e:
+            print('hiiiiiiiiiiiii', str(e))
+            return Response({"error": "Error."}, status=status.HTTP_400_BAD_REQUEST)
