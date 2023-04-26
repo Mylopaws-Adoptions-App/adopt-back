@@ -130,6 +130,8 @@ class OrderCheckOutAPIView(generics.CreateAPIView):
             print(e)
             return Response({"error": "Your cart is empty."}, status=status.HTTP_400_BAD_REQUEST)
 
+        discount_value = 0
+
         if 'coupon_code' in post_mutable and post_mutable['coupon_code'] != "":
             try:
                 coupons_obj = Coupon.objects.get(user=self.request.user, code=post_mutable['coupon_code'],
@@ -140,6 +142,7 @@ class OrderCheckOutAPIView(generics.CreateAPIView):
                     ((response['mrp_total'] * coupons_obj.discount_value) / 100), 2)
                 coupons_obj.redeemed_status = True
                 coupons_obj.save()
+                discount_value = coupons_obj.discount_value
             except Exception as e:
                 print(e)
                 return Response({"error": "Coupon code is imaginary."}, status=status.HTTP_400_BAD_REQUEST)
@@ -158,7 +161,7 @@ class OrderCheckOutAPIView(generics.CreateAPIView):
             for c, i in enumerate(order_seperated, start=1):
                 post_mutable['mrp_total'] = i['order_amount__sum']
                 post_mutable['discount_coupon_amount'] = round(
-                    ((post_mutable['mrp_total'] * coupons_obj.discount_value) / 100), 2)
+                     ((post_mutable['mrp_total'] * discount_value) / 100), 2)
                 post_mutable['payable_amount'] = post_mutable['mrp_total'] - post_mutable['discount_coupon_amount'] + \
                                                  delivery_cost
 
