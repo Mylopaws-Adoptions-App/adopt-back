@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
+
     #3rd party libraries
     'corsheaders',
     'rest_framework',
@@ -54,9 +55,16 @@ INSTALLED_APPS = [
     'storages',
     'channels',
 
+    'bootstrap4',
     'api',
     'chat',
     'user',
+    'marketplace',
+    'coupons',
+    'order',
+    'seller',
+    'payments',
+    'ads'
 ]
 
 MIDDLEWARE = [
@@ -136,6 +144,19 @@ REST_FRAMEWORK = {
 SITE_ID = 1
 
 FIREBASE_KEY="AAAAut3zkCs:APA91bGWkaVILnG4pKamf5vGsIR_tZ1-ReA0zue7aC9TgRG_PzQ2-RSpns0fcnqnWknnfkDak6jtvWBO4FiMme3dIZRmVZhZp41UwzT6wUSQuSROq-nTjE_5SUtKf4THV6w7hOgiA8gj"
+
+# Paytm Information
+
+PAYTM_MERCHANT_ID = "TcNWbO81765014543279"
+PAYTM_SECRET_KEY = "sEkCFgAKKJeT%ffE"
+PAYTM_WEBSITE = 'WEBSTAGING'
+PAYTM_CHANNEL_ID = 'WEB'
+PAYTM_INDUSTRY_TYPE_ID = 'Retail'
+PAYTM_PRODUCTION = False
+PAYTM_PRODUCTION_URL = "https://securegw.paytm.in/v3/order/status"
+PAYTM_STAGING_URL = "https://securegw-stage.paytm.in/v3/order/status"
+
+
 CHANNEL_LAYERS = {
     'default': {
         'BACKEND': 'channels_redis.core.RedisChannelLayer',
@@ -185,8 +206,9 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 CSRF_TRUSTED_ORIGINS = [
-    'http://35.154.38.236:1337',
-    'http://65.0.57.201:1337'
+    'http://35.154.38.236:1337', # production
+    'http://65.0.57.201:1337', # development
+    'http://127.0.0.1:1337' #local
 ]
 # Internationalization
 # https://docs.djangoproject.com/en/4.0/topics/i18n/
@@ -233,5 +255,8 @@ ASGI_APPLICATION = 'adopt.asgi.application'
 # https://docs.djangoproject.com/en/4.0/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-STATIC_URL = "/staticfiles/"
-STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
+STATIC_URL = "/static/"
+# STATIC_ROOT = os.path.join(BASE_DIR, "static")
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR,'static')
+]
