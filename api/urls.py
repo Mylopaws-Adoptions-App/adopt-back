@@ -43,8 +43,8 @@ urlpatterns = [
 
     # path('order/', include('order.urls')),
     # path('coupons/', include('coupons.urls')),
-    # path('payments/', include('payments.urls')),
-    # path('ads/', include('ads.urls')),
+    path('payments/', include('payments.urls')),
+    path('ads/', include('ads.urls')),
 
 #     path('order/', include('order.urls')),
 #     path('coupons/', include('coupons.urls')),
