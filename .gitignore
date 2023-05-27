@@ -3,6 +3,6 @@ __pycache__/
 */migrations/
 pemfile/
 design/
-coupons/
+#coupons/
 .idea/
-order/
+#order/
