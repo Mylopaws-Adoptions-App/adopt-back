@@ -27,3 +27,4 @@ pillow
 firebase-admin==5.2.0
 pyfcm==1.5.4
 paytmchecksum==1.7.0
+django-bootstrap4

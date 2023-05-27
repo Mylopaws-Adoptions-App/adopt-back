@@ -4,7 +4,7 @@ import os
 import json
 from datetime import timedelta
 from django.utils import timezone
-
+from .permission import IsOwnerOrAdopter
 from django.core.files import File
 from user.models import Profile
 from chat.models import Chatroom
@@ -80,6 +80,14 @@ class QuestionAPIView(APIView):
             '17': {'question': 'If the pup/kitten is outdoors, will he/she be independent or dependent on the pet parent?', 'type': 'input'},
             '18': {'question': 'Any other behavioral traits you would like to mention?', 'type': 'description'},
         }
+
+        existing_questions = {
+            '1': {'question': 'What is your Name?', 'type': 'input'},
+            '2': {'question': 'What is your Age?', 'type': 'number'},
+            '3': {'question': 'What is your Email?', 'type': 'input'},
+            '4': {'question': 'what is your Address?', 'type': 'input'},
+            '5': {'question': 'Add 1-4 pictures of yourself', 'type': 'images'},
+        }
         job = self.request.query_params.get('job', None)
         if job == 'rescuer':
             return Response(rescuer_questions)
@@ -87,6 +95,8 @@ class QuestionAPIView(APIView):
             return Response(adopter_questions)
         elif job == 'pet':
             return Response(pet_questions)
+        elif job == 'existing':
+            return Response(existing_questions)
         return Response({'message': 'Invalid job'}, status=status.HTTP_400_BAD_REQUEST)
 
 
@@ -117,11 +127,13 @@ class SuggestionsAPIView(APIView):
 
 
 class PetTypeAPIView(generics.ListAPIView):
+    permission_classes = [IsOwnerOrAdopter]
     queryset = PetType.objects.all()
     serializer_class = PetTypeSerializer
 
 
 class OwnerListAPIView(generics.ListAPIView):
+    permission_classes = [IsOwnerOrAdopter]
     serializer_class = ProfileSerializer
 
     def get_queryset(self):
@@ -136,6 +148,7 @@ class OwnerListAPIView(generics.ListAPIView):
 
 class PetListAPIView(generics.ListCreateAPIView):
     # queryset = Pet.objects.all()
+    permission_classes = [IsOwnerOrAdopter]
     serializer_class = PetListSerializer
 
     def get_queryset(self):
@@ -156,6 +169,7 @@ class PetListAPIView(generics.ListCreateAPIView):
 
 class PetDetailAPIView(generics.RetrieveAPIView):
     serializer_class = PetDetailSerializer
+    permission_classes = [IsOwnerOrAdopter]
 
     def get_object(self):
         if self.kwargs.get('id'):
@@ -171,6 +185,7 @@ class PetDetailAPIView(generics.RetrieveAPIView):
 
 class MyPetsRescueAPIView(generics.ListAPIView):
     serializer_class = PetListSerializer
+    permission_classes = [IsOwnerOrAdopter]
 
     def get_queryset(self):
         return Pet.objects.filter(rescuer=self.request.user)
@@ -178,12 +193,14 @@ class MyPetsRescueAPIView(generics.ListAPIView):
 
 class MyPetsOwnerAPIView(generics.ListAPIView):
     serializer_class = PetListSerializer
+    permission_classes = [IsOwnerOrAdopter]
 
     def get_queryset(self):
         return Pet.objects.filter(owner=self.request.user)
 
 
 class PetAddOwnerAPIVIew(APIView):
+    permission_classes = [IsOwnerOrAdopter]
 
     def post(self, request, pk):
         pet = Pet.objects.get(id=pk, rescuer=request.user)
@@ -196,6 +213,7 @@ class PetAddOwnerAPIVIew(APIView):
 
 
 class PetAdoptOwnerAPIVIew(APIView):
+    permission_classes = [IsOwnerOrAdopter]
 
     def post(self, request, pk):
         pet = Pet.objects.get(id=pk, owner=request.user, adopted=False)
@@ -205,6 +223,7 @@ class PetAdoptOwnerAPIVIew(APIView):
 
 
 class PetRemoveOwnerAPIVIew(APIView):
+    permission_classes = [IsOwnerOrAdopter]
 
     def post(self, request, pk):
         pet = Pet.objects.filter(
@@ -218,6 +237,7 @@ class PetRemoveOwnerAPIVIew(APIView):
 
 
 class AddSwipeOwnerAPIView(APIView):
+    permission_classes = [IsOwnerOrAdopter]
 
     def post(self, request, pk):
 
@@ -250,6 +270,7 @@ class AddSwipeOwnerAPIView(APIView):
 
 
 class AddSwipePetAPIView(APIView):
+    permission_classes = [IsOwnerOrAdopter]
 
     def post(self, request, pk):
         pet: Pet = Pet.objects.filter(
@@ -285,6 +306,7 @@ class AddSwipePetAPIView(APIView):
 
 
 class LikedPeopleAPIView(APIView):
+    permission_classes = [IsOwnerOrAdopter]
 
     def get(self, request):
         if request.user.profile.job == "Owner":
@@ -313,6 +335,7 @@ class UpdateProfileQuestionAPIView(APIView):
 
 
 class UpdatePetQuestionAPIView(APIView):
+    permission_classes = [IsOwnerOrAdopter]
 
     def patch(self, request, pet_id):
         id = request.data.get('id')
@@ -339,6 +362,7 @@ class SendNotifAPIView(APIView):
 
 
 class PetRescuerAdoptAPIView(APIView):
+    permission_classes = [IsOwnerOrAdopter]
 
     def patch(self, request, pk):
         pet: Pet = Pet.objects.filter(id=pk, is_deleted=False).first()
@@ -364,3 +388,14 @@ class ReportUserAPIView(APIView):
         message = f"{user.profile.name} has been reported by {request.user.profile.name} for {request.data.get('reason')}"
         send_mail(["customercare@mylopaws.com"], "User Reported", message)
         return Response(ReportSerializer(report).data, status=status.HTTP_201_CREATED)
+
+
+class DeleteUserAPIView(APIView):
+
+    def delete(self, request):
+        request.user.username += "_deleted"
+        request.user.is_active = False
+        request.user.save()
+        request.user.profile.is_deleted = True
+        request.user.profile.save()
+        return Response({"message": "success"}, status=status.HTTP_200_OK)

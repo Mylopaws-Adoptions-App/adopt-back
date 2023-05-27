@@ -207,6 +207,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 CSRF_TRUSTED_ORIGINS = [
     'http://35.154.38.236:1337', # production
+    'http://127.0.0.1:1337' #local
     'http://65.0.57.201:1337' # development
 ]
 # Internationalization
