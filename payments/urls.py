@@ -15,4 +15,5 @@ urlpatterns = [
     path('pay/', initiate_payment, name='pay'),
     # # path('test/', initiate2_payment, name='pay2'),
     path('callback/', callback, name='callback'),
+    path('initiate/', InitiateTransactionAPIView.as_view(), name='initiate_transaction')
 ]

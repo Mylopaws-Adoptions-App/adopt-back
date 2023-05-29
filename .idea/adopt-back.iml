@@ -9,6 +9,8 @@
     <orderEntry type="module" module-name="YK" />
     <orderEntry type="module" module-name="node-dialogflow_chatbot" />
     <orderEntry type="module" module-name="New folder" />
+    <orderEntry type="module" module-name="Youtube download" />
+    <orderEntry type="module" module-name="siemens" />
   </component>
   <component name="PyDocumentationSettings">
     <option name="format" value="PLAIN" />

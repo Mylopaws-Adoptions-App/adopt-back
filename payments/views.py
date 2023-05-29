@@ -17,6 +17,8 @@ from .serializers import CreateTransactionSerializer
 from .serializers import *
 from .PaytmHelper import PaytmPaymentProcess
 from django.db.models import Sum, Count
+import paytmchecksum
+
 
 class PaymentVerifiedAPIView(APIView):
 
@@ -360,3 +362,49 @@ def callback(request):
             received_data['message'] = "Checksum Mismatched"
             return render(request, 'payments/callback.html', context=received_data)
         return render(request, 'payments/callback.html', context=received_data)
+
+
+# Work on 20-05-2023
+class InitiateTransactionAPIView(APIView):
+    def post(self, request, *args, **kwargs):
+        post_mutable = self.request.data
+        print(post_mutable)
+
+        paytmParams = dict()
+        paytmParams["body"] = {
+            "requestType": "Payment",
+            "mid": settings.PAYTM_MERCHANT_ID,
+            "websiteName": settings.PAYTM_WEBSITE,
+            "orderId": post_mutable["orderId"],
+            "callbackUrl": "https://127.0.0.1:8000/api/payments/callback/",
+            "txnAmount": {
+                "value": post_mutable["txnAmount"],
+                "currency": post_mutable["txnCurrency"],
+            },
+            "userInfo": {
+                "custId": post_mutable["custmerId"],
+            },
+        }
+
+        # Generate checksum by parameters we have in body
+        # Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytm.com/next/apikeys
+        checksum = paytmchecksum.generateSignature(json.dumps(paytmParams["body"]), settings.PAYTM_SECRET_KEY)
+
+        paytmParams["head"] = {
+            "signature": checksum
+        }
+
+        post_data = json.dumps(paytmParams)
+
+        # for Staging
+        url = "https://securegw-stage.paytm.in/theia/api/v1/initiateTransaction?mid={MID}&orderId={OID}".format(
+            MID=settings.PAYTM_MERCHANT_ID, OID=post_mutable["orderId"])
+
+        print("URL--->", url)
+        print("post_data--->", post_data)
+        # for Production
+        # url = "https://securegw.paytm.in/theia/api/v1/initiateTransaction?mid=YOUR_MID_HERE&orderId=ORDERID_98765"
+        response = requests.post(url, data=post_data, headers={"Content-type": "application/json"}).json()
+        print(response)
+
+        return Response(response, status=status.HTTP_200_OK)
