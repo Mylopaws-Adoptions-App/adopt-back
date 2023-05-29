@@ -19,7 +19,6 @@ from .PaytmHelper import PaytmPaymentProcess
 from django.db.models import Sum, Count
 import paytmchecksum
 
-
 class PaymentVerifiedAPIView(APIView):
 
     def post(self, request, *args, **kwargs):
@@ -363,7 +362,6 @@ def callback(request):
             return render(request, 'payments/callback.html', context=received_data)
         return render(request, 'payments/callback.html', context=received_data)
 
-
 # Work on 20-05-2023
 class InitiateTransactionAPIView(APIView):
     def post(self, request, *args, **kwargs):
@@ -408,3 +406,4 @@ class InitiateTransactionAPIView(APIView):
         print(response)
 
         return Response(response, status=status.HTTP_200_OK)
+

@@ -141,7 +141,6 @@ class OrderCheckOutAPIView(generics.CreateAPIView):
                     ((response['mrp_total'] * coupons_obj.discount_value) / 100), 2)
                 coupons_obj.redeemed_status = True
                 coupons_obj.save()
-
                 discount_value = coupons_obj.discount_value
             except Exception as e:
                 print(e)
