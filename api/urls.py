@@ -39,6 +39,7 @@ urlpatterns = [
 
     path('profile/address/', ListCreateAddressAPIView.as_view(), name='get_post_addresses'),
     path('profile/address/<int:pk>/', RetrieveUpdateDestroyAddressAPIView.as_view(), name='get_delete_update_addresses'),
+    path('profile/delete/', DeleteUserAPIView.as_view(), name='delete_profile'),
 
     path('order/', include('order.urls')),
     path('coupons/', include('coupons.urls')),
