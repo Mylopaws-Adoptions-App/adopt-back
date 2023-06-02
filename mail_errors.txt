@@ -1,0 +1,3 @@
+'Settings' object has no attribute 'AWS_SES_REGION_NAME''Settings' object has no attribute 'AWS_SES_REGION_NAME'Parameter validation failed:
+Invalid type for parameter Destination.ToAddresses, value: User Reported, type: <class 'str'>, valid types: <class 'list'>, <class 'tuple'>
+Invalid type for parameter Message.Subject.Data, value: ['sids445445@gmail.com'], type: <class 'list'>, valid types: <class 'str'>success ['sids445445@gmail.com']success ['sids445445@gmail.com']success ['sids445445@gmail.com']success ['sids445445@gmail.com']success ['sids445445@gmail.com']success ['sids445445@gmail.com']
