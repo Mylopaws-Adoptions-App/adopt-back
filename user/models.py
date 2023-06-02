@@ -17,13 +17,6 @@ class DeletedProfileManager(models.Manager):
         return super().get_queryset().filter(is_deleted=True)
     
 
-class DeletedProfile(models.Model):
-    objects = DeletedProfileManager()
-
-    class Meta:
-        proxy = True
-        verbose_name = 'Deleted Profile'
-        verbose_name_plural = 'Deleted Profiles'
 
 
 # Create your models here.
@@ -50,6 +43,14 @@ class Profile(models.Model):
 
     def __str__(self):
         return self.user.username
+
+class DeletedProfile(Profile):
+    objects = DeletedProfileManager()
+
+    class Meta:
+        proxy = True
+        verbose_name = 'Deleted Profile'
+        verbose_name_plural = 'Deleted Profiles'
 
 
 class Swipes(models.Model):
