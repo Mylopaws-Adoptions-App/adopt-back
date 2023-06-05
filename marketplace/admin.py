@@ -55,6 +55,8 @@ class ProductAdmin(admin.ModelAdmin):
 
     def get_form(self, request, obj=None, **kwargs):
         self.exclude = []
+        print("hello--------->")
+        print(request.user.is_superuser)
         if not request.user.is_superuser:
             self.exclude.append('seller')
 
@@ -70,7 +72,8 @@ class ProductAdmin(admin.ModelAdmin):
     def get_queryset(self, request):
         product = super(ProductAdmin, self).get_queryset(request)
         if request.user.is_superuser:
-            self.list_display.insert(4, 'seller')
+            if "seller" not in self.list_display:
+                self.list_display.insert(4, 'seller')
             return product
         else:
             self.list_display.insert(4, 'quantity')
