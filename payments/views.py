@@ -93,6 +93,7 @@ class PaymentAPIView(generics.CreateAPIView):
         transaction.order_id = transaction.made_on.strftime("PAY2ME%Y%m%dODR") + str(
             transaction.id
         )
+        staging = request.data.get("staging", False)
         paytmParams = dict()
         paytmParams["body"] = {
             "requestType": "Payment",
@@ -103,12 +104,15 @@ class PaymentAPIView(generics.CreateAPIView):
                 "value": str(amount),
                 "currency": "INR",
             },
-            "callbackUrl": "http://127.0.0.1:8000/misc/callback/",
             "userInfo": {
                 "custId": "CUST_" + str(user.username),
                 "mobile": 9929016319,
             },
         }
+        if staging:
+            paytmParams["body"]["callbackUrl"] = f"https://securegw-stage.paytm.in/theia/paytmCallback?ORDER_ID={transaction.order_id}"
+        else:
+            paytmParams["body"]["callbackUrl"] = f"https://securegw.paytm.in/theia/paytmCallback?ORDER_ID={transaction.order_id}"
         transaction.save()
         checksum = paytmchecksum.generateSignature(
             json.dumps(paytmParams["body"]), merchant_key
