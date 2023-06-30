@@ -373,14 +373,13 @@ class InitiateTransactionAPIView(APIView):
     def post(self, request, *args, **kwargs):
         post_mutable = self.request.data
         print(post_mutable)
-
+        staging = request.data.get("staging", False)
         paytmParams = dict()
         paytmParams["body"] = {
             "requestType": "Payment",
             "mid": settings.PAYTM_MERCHANT_ID,
             "websiteName": settings.PAYTM_WEBSITE,
             "orderId": post_mutable["orderId"],
-            "callbackUrl": "https://127.0.0.1:8000/api/payments/callback/",
             "txnAmount": {
                 "value": post_mutable["txnAmount"],
                 "currency": post_mutable["txnCurrency"],
@@ -389,6 +388,10 @@ class InitiateTransactionAPIView(APIView):
                 "custId": post_mutable["custmerId"],
             },
         }
+        if staging:
+            paytmParams["body"]["callbackUrl"] = f"https://securegw-stage.paytm.in/theia/paytmCallback?ORDER_ID={post_mutable["orderId"]}"
+        else:
+            paytmParams["body"]["callbackUrl"] = f"https://securegw.paytm.in/theia/paytmCallback?ORDER_ID={post_mutable["orderId"]}"
 
         # Generate checksum by parameters we have in body
         # Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytm.com/next/apikeys
