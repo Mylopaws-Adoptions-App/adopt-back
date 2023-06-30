@@ -389,9 +389,9 @@ class InitiateTransactionAPIView(APIView):
             },
         }
         if staging:
-            paytmParams["body"]["callbackUrl"] = f"https://securegw-stage.paytm.in/theia/paytmCallback?ORDER_ID={post_mutable["orderId"]}"
+            paytmParams["body"]["callbackUrl"] = f"https://securegw-stage.paytm.in/theia/paytmCallback?ORDER_ID={post_mutable['orderId']}"
         else:
-            paytmParams["body"]["callbackUrl"] = f"https://securegw.paytm.in/theia/paytmCallback?ORDER_ID={post_mutable["orderId"]}"
+            paytmParams["body"]["callbackUrl"] = f"https://securegw.paytm.in/theia/paytmCallback?ORDER_ID={post_mutable['orderId']}"
 
         # Generate checksum by parameters we have in body
         # Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytm.com/next/apikeys
