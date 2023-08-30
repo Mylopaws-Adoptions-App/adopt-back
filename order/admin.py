@@ -62,7 +62,7 @@ class OrderAdmin(admin.ModelAdmin):
         if request.user.is_superuser:
             return order
         else:
-            return order.filter(order_details__seller=request.user).distinct()
+            return order.filter(seller=request.user).distinct()
 
 
 # Register your models here.

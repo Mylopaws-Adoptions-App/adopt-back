@@ -55,8 +55,8 @@ class ProductAdmin(admin.ModelAdmin):
 
     def get_form(self, request, obj=None, **kwargs):
         self.exclude = []
-        print("hello--------->")
-        print(request.user.is_superuser)
+
+
         if not request.user.is_superuser:
             self.exclude.append('seller')
 
@@ -76,7 +76,8 @@ class ProductAdmin(admin.ModelAdmin):
                 self.list_display.insert(4, 'seller')
             return product
         else:
-            self.list_display.insert(4, 'quantity')
+            if "quantity" not in self.list_display:
+                self.list_display.insert(4, 'quantity')
             return product.filter(seller=request.user)
 
     def save_model(self, request, obj, form, change):

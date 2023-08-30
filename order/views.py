@@ -166,6 +166,7 @@ class OrderCheckOutAPIView(generics.CreateAPIView):
                                                  delivery_cost
 
                 post_mutable['user'] = self.request.user.id
+                post_mutable["seller"] = i["seller_id"]
                 post_mutable['order_id'] = datetime.datetime.now().strftime("%s") + str(c)
                 response['delivery_cost'] = response['delivery_cost'] + delivery_cost
                 serializer = OrderSerializer(data=post_mutable)

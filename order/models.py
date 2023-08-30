@@ -26,6 +26,7 @@ class Order(models.Model):
     patym_order_uid = models.CharField(max_length=100)
     # order_id = models.UUIDField(max_length=16, unique=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='user_order')
+    seller = models.ForeignKey(User, on_delete=models.CASCADE, related_name="seller_product_ids")
     mrp_total = models.DecimalField(max_digits=6, decimal_places=2)
     delivery_cost = models.DecimalField(max_digits=6, decimal_places=2)
     discount_coupon_amount = models.DecimalField(max_digits=6, decimal_places=2)
