@@ -36,10 +36,13 @@ class OrderListDetailsAPIView(generics.ListAPIView):
     model = serializer_class.Meta.model
 
     def get_queryset(self):
-        print(self.request.user)
+        print("user-->", self.request.user)
         queryset = self.model.objects.filter(user=self.request.user, payment_status='Verified')
-        print(queryset.query)
+        print("query-->", queryset.query)
+        print("queryset->", queryset)
+
         search = self.request.query_params.get('order')
+        print("search-->", search)
         if search is not None:
             queryset = queryset.filter(orderId__icontains=orderId)
 
