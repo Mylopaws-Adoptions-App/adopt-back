@@ -103,7 +103,6 @@ class OrderListSerializer(serializers.ModelSerializer):
         return order_address
 
     def create(self, validated_data):
-        print("i am here")
         validated_data.update(self.context)
         # updating validated data dictionary with context dictionary
         return super().create(validated_data)

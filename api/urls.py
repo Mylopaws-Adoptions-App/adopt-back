@@ -3,6 +3,7 @@ from .views import *
 from user.views import *
 from chat.views import *
 from marketplace.views import *
+from seller.views import *
 
 urlpatterns = [
     path('', include('dj_rest_auth.urls')),
@@ -38,11 +39,21 @@ urlpatterns = [
     path('categories/list/', CategoryListView.as_view(), name='categories_list'),
 
     path('profile/address/', ListCreateAddressAPIView.as_view(), name='get_post_addresses'),
-    path('profile/address/<int:pk>/', RetrieveUpdateDestroyAddressAPIView.as_view(), name='get_delete_update_addresses'),
+    path('profile/address/<int:pk>/', RetrieveUpdateDestroyAddressAPIView.as_view(),
+         name='get_delete_update_addresses'),
     path('profile/delete/', DeleteUserAPIView.as_view(), name='delete_profile'),
 
     path('order/', include('order.urls')),
     path('coupons/', include('coupons.urls')),
     path('payments/', include('payments.urls')),
     path('ads/', include('ads.urls')),
+
+    path('seller/registration/', CreateSellerView.as_view(), name='register_seller'),
+    path('seller/login/', LoginSellerView.as_view(), name='login_seller'),
+    path('seller/password/reset/', PasswordResetView.as_view(), name='password_reset'),
+    path('seller/password/reset/confirm/', PasswordResetConfirmView.as_view(), name='password_reset_confirm'),
+    path('seller/order/list/', OrderListDetailsAPIView.as_view(), name='get_seller_order_list'),
+    path('seller/order/<int:order_id>/', OrderDetailsAPIView.as_view(), name='get_seller_order_details'),
+    path('seller/order/update/<int:order_id>/', OrderUpdateAPIView.as_view(), name='seller_order_update'),
+
 ]

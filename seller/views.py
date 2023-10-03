@@ -1,22 +1,41 @@
-# Create your views here.
-from django.shortcuts import render, redirect
-from .forms import SignUpForm, SignInForm
+import sys
+import string
+import random
+import datetime
+
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import permissions, status
+from rest_framework.exceptions import PermissionDenied
+from rest_framework.generics import CreateAPIView, ListAPIView, RetrieveAPIView, UpdateAPIView
+from rest_framework.authtoken.models import Token
+from rest_framework.authentication import TokenAuthentication
+
+from django.db.models import Q
+from django.urls import reverse
 from django.contrib import messages
 from django.views.generic import View, FormView
-import sys
-from django.contrib.auth import login, authenticate, REDIRECT_FIELD_NAME
-from django.contrib import messages
+from django.contrib.auth.models import Permission
+
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
-from django.views.decorators.debug import sensitive_post_parameters
-from django.utils.http import url_has_allowed_host_and_scheme as is_safe_url
-from django.contrib.auth.models import Permission
-from django.urls import reverse
-from django.shortcuts import redirect
-from django.contrib.auth import authenticate, login
-from django.db.models import Q
 from django.contrib.auth.forms import AuthenticationForm
+
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth import authenticate, login, get_user_model
+from django.views.decorators.debug import sensitive_post_parameters
+from django.contrib.auth import login, authenticate, REDIRECT_FIELD_NAME
+from django.utils.http import url_has_allowed_host_and_scheme as is_safe_url
+
+from utils.sendsms import send_sms
+from user.models import PhoneVerification
+from order.models import order_state_list
+from .forms import SignUpForm, SignInForm
+from order.serializers import OrderListSerializer
+from .serializers import PasswordChangeConfirmSerializer
+from user.serializers import UserSerializer, CustomTokenSerializer
+
 
 class GuestOnlyView(View):
     def dispatch(self, request, *args, **kwargs):
@@ -53,7 +72,8 @@ class SignUpView(GuestOnlyView, FormView):
         for i in permission:
             user.user_permissions.add(i)
 
-        return redirect('/admin/login/')
+        return redirect('/admin/signin/')
+
 
 def user_login(request):
     form = AuthenticationForm()
@@ -61,12 +81,7 @@ def user_login(request):
         username = request.POST.get('username')
         password = request.POST.get('password')
         user = authenticate(username=username, password=password)
-        print(username)
-        print(password)
-        print(user)
         if user:
-            print(user.is_seller)
-            print(user.is_staff)
             if user.is_active:
                 # Redirecting to the required login according to user status.
                 if user.is_superuser or (user.is_staff and user.is_seller):
@@ -77,6 +92,7 @@ def user_login(request):
                     return redirect('/admin/login/')
 
     return render(request, "admin/login.html", {'form': form})
+
 
 class LogInView(GuestOnlyView, FormView):
     template_name = 'seller/log_in.html'
@@ -123,3 +139,142 @@ class LogInView(GuestOnlyView, FormView):
             return redirect(redirect_to)
 
         return redirect('/admin/marketplace/product/')
+
+
+class CreateSellerView(CreateAPIView):
+    model = get_user_model()
+    permission_classes = [
+        permissions.AllowAny  # Or anon users can't register
+    ]
+    serializer_class = UserSerializer
+
+
+class LoginSellerView(APIView):
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (permissions.AllowAny,)
+
+    def post(self, request, *args, **kwargs):
+        username = self.request.POST.get('username')
+        password = self.request.POST.get('password')
+        user = authenticate(username=username, password=password)
+        if user:
+            if user.is_staff and user.is_seller and user.is_active:
+                if user.is_superuser or (user.is_staff and user.is_seller):
+                    login(request, user)
+                    token, _ = Token.objects.get_or_create(user=user)
+                    return Response({'token': token.key}, status=status.HTTP_200_OK)
+
+        return Response({"message": "You have entered an invalid username or password"},
+                        status=status.HTTP_400_BAD_REQUEST)
+
+
+class PasswordResetView(APIView):
+    permission_classes = (permissions.AllowAny,)
+
+    def post(self, request):
+        username = self.request.POST.get('username')
+        UserModel = get_user_model()
+        try:
+            seller = UserModel.objects.get(username=username, is_seller=True, is_staff=True)
+        except UserModel.DoesNotExist:
+            return Response({'detail': 'Seller with this username does not exist.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Generate a password reset token
+        otp = ''.join(random.choice(string.digits) for _ in range(6))
+        try:
+            PhoneVerification.objects.filter(seller=seller).delete()
+        except PhoneVerification.DoesNotExist:
+            pass
+
+        PhoneVerification.objects.get_or_create(seller=seller, token=otp)
+        send_sms(str("+91" + username), 'Your otp is ' + str(otp))
+
+        return Response({'message': 'OTP has been sent to your mobile number.'}, status=status.HTTP_200_OK)
+
+
+class PasswordResetConfirmView(APIView):
+    permission_classes = (permissions.AllowAny,)
+
+    def post(self, request):
+        serializer = PasswordChangeConfirmSerializer(data=request.data)
+        if serializer.is_valid():
+            try:
+                phone_obj = PhoneVerification.objects.get(token=serializer.validated_data['otp'],
+                                                          seller__is_seller=True)
+            except PhoneVerification.DoesNotExist:
+                return Response({'message': 'OTP has been expired.'}, status=status.HTTP_200_OK)
+
+            phone_obj.seller.set_password(serializer.validated_data['password'])
+            phone_obj.seller.save()
+            phone_obj.delete()
+            return Response({'detail': 'Password updated successfully.'}, status=status.HTTP_200_OK)
+        else:
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+class OrderListDetailsAPIView(ListAPIView):
+    serializer_class = OrderListSerializer
+    model = serializer_class.Meta.model
+
+    def get_queryset(self):
+        if self.request.user.is_seller and self.request.user.is_admin_seller:
+            return self.model.objects.all()
+        elif self.request.user.is_seller:
+            return self.model.objects.filter(seller=self.request.user, seller__is_seller=True,
+                                             seller__is_staff=True).order_by('-ordered_date')
+        raise PermissionDenied
+
+
+class OrderDetailsAPIView(RetrieveAPIView):
+    serializer_class = OrderListSerializer
+    model = serializer_class.Meta.model
+    lookup_field = 'order_id'
+    queryset = model.objects.all()
+
+    def get_object(self):
+        queryset = self.get_queryset()
+        if self.request.user.is_seller and self.request.user.is_admin_seller:
+            return get_object_or_404(queryset, order_id=self.kwargs["order_id"], seller__is_seller=True,
+                                     seller__is_staff=True)
+        elif self.request.user.is_seller:
+            return get_object_or_404(queryset, order_id=self.kwargs["order_id"], seller=self.request.user,
+                                     seller__is_seller=True, seller__is_staff=True)
+
+        raise PermissionDenied
+
+
+class OrderUpdateAPIView(UpdateAPIView):
+    serializer_class = OrderListSerializer
+    model = serializer_class.Meta.model
+    queryset = model.objects.all()
+    lookup_field = 'order_id'
+
+    def update(self, request, *args, **kwargs):
+        if not self.request.user.is_seller:
+            raise PermissionDenied
+
+        if "order_status" not in request.data:
+            return Response({'order_status': 'This field is required.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        order_status = request.data["order_status"]
+        order_state_dict = dict(order_state_list)
+        if order_status not in order_state_dict.keys():
+            return Response(
+                {'order_status': 'Please choose anyone of the given: ' + ", ".join(order_state_dict.keys())},
+                status=status.HTTP_400_BAD_REQUEST)
+
+        if self.request.user.is_seller and self.request.user.is_admin_seller:
+            instance = get_object_or_404(self.model, order_id=self.kwargs["order_id"], seller__is_seller=True,
+                                         seller__is_staff=True)
+        else:
+            instance = get_object_or_404(self.model, order_id=self.kwargs["order_id"], seller=self.request.user,
+                                         seller__is_seller=True, seller__is_staff=True)
+
+        serializer = self.get_serializer(instance, data={"order_status": order_status}, partial=True)
+        if serializer.is_valid():
+            msg = "Order status modify from " + instance.order_status + " to " + order_state_dict[
+                order_status].lower() + " successfully"
+            serializer.save()
+            return Response({"success": msg, "data": serializer.data}, status=status.HTTP_200_OK)
+        else:
+            return Response({"message": "failed", "details": serializer.errors})

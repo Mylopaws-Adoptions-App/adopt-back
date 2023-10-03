@@ -17,7 +17,7 @@ order_state_list = [
     ('delivered', 'Delivered'),
     ('cancelled', 'Cancelled'),
     ('return_in_progress', 'Return In Progress'),
-    ('return_completed,', 'Return Completed'),
+    ('return_completed', 'Return Completed'),
     ('refunded', 'Refunded'),
 ]
 

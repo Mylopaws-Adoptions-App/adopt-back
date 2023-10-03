@@ -26,17 +26,11 @@ class SignUpForm(UserCreationForm):
         password1 = self.cleaned_data.get('password1')
         password2 = self.cleaned_data.get('password2')
         print(username, password1, password2)
-        mobile_regex = '^(\+)([91])(\d{11})$'
-        try:
-            print(re.search(mobile_regex, username))
-            print(re.search('^(\+)([91])(\d{11})$', username))
-        except Exception as e:
-            print(e)
-
-        if len(username) < 13 and len(username) > 10:
-            self._errors['username'] = self.error_class(['A minimum of 13 characters is required with country code'])
+        mobile_regex = '^[0-9]{10}$' # '^(\+)([91])(\d{11})$'
+        if len(username) > 10:
+            self._errors['username'] = self.error_class(['A minimum of 10 digit mobile number is required.'])
         elif not re.search(mobile_regex, username):
-            raise ValidationError("Phone number up to 13 digits allowed with indian country code.")
+            raise ValidationError("Phone number up to 10 digits allowed.")
 
         user = User.objects.filter(username__iexact=username).exists()
         if user:
