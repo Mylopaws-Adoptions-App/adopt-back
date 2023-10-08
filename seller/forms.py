@@ -10,7 +10,7 @@ class SignUpForm(UserCreationForm):
     def __init__(self, *args, **kwargs):
         super(SignUpForm, self).__init__(*args, **kwargs)
         self.fields['username'].label = "Mobile Number"
-        self.fields['username'].help_text = 'Mobile number up to 13 digits allowed with indian country code.'
+        self.fields['username'].help_text = 'Mobile number up to 10 digits allowed with indian country code.'
 
     # email = forms.EmailField(label='Email', help_text='Required. Enter an existing email address.')
     class Meta:
