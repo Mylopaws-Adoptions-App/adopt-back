@@ -81,15 +81,13 @@ def user_login(request):
         username = request.POST.get('username')
         password = request.POST.get('password')
         user = authenticate(username=username, password=password)
-        if user:
-            if user.is_active:
-                # Redirecting to the required login according to user status.
-                if user.is_superuser or (user.is_staff and user.is_seller):
-                    login(request, user)
-                    return redirect('/admin/')  # or your url name
-                else:
-                    login(request, user)
-                    return redirect('/admin/login/')
+        if user: 
+            if user.is_superuser or (user.is_staff and user.is_seller and user.is_active):
+                login(request, user)
+                return redirect('/admin/')  # or your url name
+            else:
+                login(request, user)
+                return redirect('/admin/signin/')
 
     return render(request, "admin/login.html", {'form': form})
 
@@ -158,11 +156,10 @@ class LoginSellerView(APIView):
         password = self.request.POST.get('password')
         user = authenticate(username=username, password=password)
         if user:
-            if user.is_staff and user.is_seller and user.is_active:
-                if user.is_superuser or (user.is_staff and user.is_seller):
-                    login(request, user)
-                    token, _ = Token.objects.get_or_create(user=user)
-                    return Response({'token': token.key}, status=status.HTTP_200_OK)
+            if user.is_staff and user.is_seller and user.is_active: 
+                login(request, user)
+                token, _ = Token.objects.get_or_create(user=user)
+                return Response({'token': token.key}, status=status.HTTP_200_OK)
 
         return Response({"message": "You have entered an invalid username or password"},
                         status=status.HTTP_400_BAD_REQUEST)
