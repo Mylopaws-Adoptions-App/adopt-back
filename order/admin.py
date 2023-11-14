@@ -2,7 +2,6 @@ from django.contrib import admin
 from .models import DeliveryCost, Order, OrderAddress, OrderItem
 from django.urls import path, include
 
-
 class DeliveryCostAdmin(admin.ModelAdmin):
     list_display = ('delivery_cost', 'description',)
 
