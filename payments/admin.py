@@ -1,7 +1,6 @@
 from django.contrib import admin
 from .models import PaymentTransaction
 
-
 # Register your models here.
 class PaymentTransactionAdmin(admin.ModelAdmin):
     readonly_fields = ('static_id', 'user', 'made_on', 'checksum', 'txnId', 'patym_order_uid',
