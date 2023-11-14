@@ -5,7 +5,6 @@ from marketplace.serializers import ProductsSerializer
 from dj_rest_auth.models import TokenModel
 from django.core.exceptions import ObjectDoesNotExist
 
-
 class OrderItemSerializer(serializers.ModelSerializer):
     user = serializers.ReadOnlyField(source='user.username')
     product = ProductsSerializer(read_only=True)
