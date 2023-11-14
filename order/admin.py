@@ -3,7 +3,8 @@ from .models import DeliveryCost, Order, OrderAddress, OrderItem
 from django.urls import path, include
 
 class DeliveryCostAdmin(admin.ModelAdmin):
-    list_display = ('delivery_cost', 'description',)
+    #list_display = ('delivery_cost', 'description',)
+    readonly_fields = ('delivery_cost', 'description',)
 
     def has_add_permission(self, request):
         return False
