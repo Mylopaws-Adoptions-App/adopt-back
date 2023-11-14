@@ -135,7 +135,7 @@ REST_FRAMEWORK = {
         'rest_framework.permissions.IsAuthenticated',
     ],
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
-    'PAGE_SIZE': 10,
+    'PAGE_SIZE': 1000,
     'DEFAULT_AUTHENTICATION_CLASSES': [
         # 'rest_framework.authentication.SessionAuthentication',
         'rest_framework.authentication.TokenAuthentication',  # new
@@ -147,12 +147,12 @@ FIREBASE_KEY="AAAAut3zkCs:APA91bGWkaVILnG4pKamf5vGsIR_tZ1-ReA0zue7aC9TgRG_PzQ2-R
 
 # Paytm Information
 
-PAYTM_MERCHANT_ID = "TcNWbO81765014543279"
-PAYTM_SECRET_KEY = "sEkCFgAKKJeT%ffE"
-PAYTM_WEBSITE = 'WEBSTAGING'
+PAYTM_MERCHANT_ID = "cPdTTX01741082919677"
+PAYTM_SECRET_KEY = "YuQmG3WfJj6%_qyt"
+PAYTM_WEBSITE = 'DEFAULT'
 PAYTM_CHANNEL_ID = 'WEB'
 PAYTM_INDUSTRY_TYPE_ID = 'Retail'
-PAYTM_PRODUCTION = False
+PAYTM_PRODUCTION = True
 PAYTM_PRODUCTION_URL = "https://securegw.paytm.in/v3/order/status"
 PAYTM_STAGING_URL = "https://securegw-stage.paytm.in/v3/order/status"
 
