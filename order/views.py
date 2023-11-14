@@ -17,7 +17,6 @@ from payments.models import PaymentTransaction
 from payments.serializers import CreateTransactionSerializer
 from utils.sendsms import send_sms
 
-
 class ListCreateItemsAPIView(generics.CreateAPIView):
     serializer_class = OrderItemSerializer
     queryset = OrderItem.objects.all()
