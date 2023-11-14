@@ -29,7 +29,7 @@ class Order(models.Model):
     seller = models.ForeignKey(User, on_delete=models.CASCADE, related_name="seller_product_ids")
     mrp_total = models.DecimalField(max_digits=6, decimal_places=2)
     delivery_cost = models.DecimalField(max_digits=6, decimal_places=2)
-    discount_coupon_amount = models.DecimalField(max_digits=6, decimal_places=2)
+    #discount_coupon_amount = models.DecimalField(max_digits=6, decimal_places=2)
     payable_amount = models.DecimalField(max_digits=6, decimal_places=2)
     order_status = models.CharField(max_length=50, choices=order_state_list, default="pending")
     ordered_date = models.DateTimeField(auto_now_add=True)
