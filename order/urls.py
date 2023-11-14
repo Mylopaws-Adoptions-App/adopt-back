@@ -4,7 +4,6 @@ from .views import *
 urlpatterns = [
 
     # Cart item add/update/delete
-    # put method is not working currently
     path('cart/<int:pk>/', RetrieveUpdateDestroyItemsAPIView.as_view(), name='get_delete_update_cart_item'),
     path('cart/', ListCreateItemsAPIView.as_view(), name='get_post_cart_item'),
 
