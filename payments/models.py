@@ -11,7 +11,6 @@ TRANSACTION_STATUS_CHOICES = [
     ("TXN_FALIURE", "TXN_FALIURE"),
 ]
 
-
 class PaymentTransaction(models.Model):
     static_id = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
     user = models.ForeignKey(User, on_delete=models.SET_NULL, related_name='user_payment', blank=True, null=True)
