@@ -402,10 +402,19 @@ class InitiateTransactionAPIView(APIView):
         }
 
         post_data = json.dumps(paytmParams)
+        
+        if staging:
+            # for Staging
+            url = "https://securegw-stage.paytm.in/theia/api/v1/initiateTransaction?mid={MID}&orderId={OID}".format(
+                MID=settings.PAYTM_MERCHANT_ID, OID=post_mutable["orderId"])
+        else:
+            # for Production
+            url = "https://securegw.paytm.in/theia/api/v1/initiateTransaction?mid={MID}&orderId={OID}".format(
+                MID=settings.PAYTM_MERCHANT_ID, OID=post_mutable["orderId"])
 
         # for Staging
-        url = "https://securegw-stage.paytm.in/theia/api/v1/initiateTransaction?mid={MID}&orderId={OID}".format(
-            MID=settings.PAYTM_MERCHANT_ID, OID=post_mutable["orderId"])
+        #url = "https://securegw-stage.paytm.in/theia/api/v1/initiateTransaction?mid={MID}&orderId={OID}".format(
+        #    MID=settings.PAYTM_MERCHANT_ID, OID=post_mutable["orderId"])
 
         print("URL--->", url)
         print("post_data--->", post_data)

@@ -1,4 +1,5 @@
 import sys
+import re
 import string
 import random
 import datetime
@@ -10,6 +11,7 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.generics import CreateAPIView, ListAPIView, RetrieveAPIView, UpdateAPIView
 from rest_framework.authtoken.models import Token
 from rest_framework.authentication import TokenAuthentication
+from rest_framework.exceptions import ValidationError
 
 from django.db.models import Q
 from django.urls import reverse
@@ -212,15 +214,76 @@ class PasswordResetConfirmView(APIView):
 class OrderListDetailsAPIView(ListAPIView):
     serializer_class = OrderListSerializer
     model = serializer_class.Meta.model
+    def get_queryset(self):
+        flag = False
+        if self.request.user.is_seller and self.request.user.is_admin_seller:
+            result = self.model.objects.all()
+            flag = True
+        elif self.request.user.is_seller:
+            result = self.model.objects.filter(seller=self.request.user, seller__is_seller=True,
+                                               seller__is_staff=True).order_by('-ordered_date')
+            flag = True
 
+        if flag:
+            params = self.request.query_params
+            if len(params) > 0:
+                kwargs = {}
+                order_state_dict = dict(order_state_list)
+                if params.get('order_status', None):
+                    if params.get("order_status") not in order_state_dict.keys():
+                        raise ValidationError(
+                            detail="Please choose order status anyone of the given: {}".format(
+                                ",".join(order_state_dict.keys())))
+                    kwargs["order_status"] = params.get('order_status')
+
+                if params.get("ordered_date", None):
+                    date_regx = "^([0]?[1-9]|[1|2][0-9]|[3][0|1])[-]([0]?[1-9]|[1][0-2])[./-]([0-9]{4}|[0-9]{2})$"
+                    if not re.search(date_regx, params.get("ordered_date", None)):
+                        raise ValidationError(detail="Please choose ordered date in dd-mm-yyyy format.")
+                    kwargs["ordered_date__date"] = datetime.datetime.strptime(params.get("ordered_date"),
+                                                                              "%d-%m-%Y").strftime("%Y-%m-%d")
+                if params.get("brand_name", None):
+                    kwargs['order_details__product__brand__name__icontains'] = params.get("brand_name")
+
+                if params.get("category_name", None):
+                    kwargs['order_details__product__category__name__icontains'] = params.get("category_name")
+                result = result.filter(**kwargs)
+            return result
+
+        raise PermissionDenied
+    """
     def get_queryset(self):
         if self.request.user.is_seller and self.request.user.is_admin_seller:
-            return self.model.objects.all()
+            result = self.model.objects.all()
+            params = self.request.query_params
+            if len(params) > 0:
+                kwargs = {}
+                order_state_dict = dict(order_state_list)
+                if params.get('order_status', None):
+                    if params.get("order_status") not in order_state_dict.keys():
+                        raise ValidationError(
+                            detail="Please choose order status anyone of the given: {}".format(",".join(order_state_dict.keys())))
+                    kwargs["order_status"] = params.get('order_status')
+
+                if params.get("ordered_date", None):
+                    date_regx = "^([0]?[1-9]|[1|2][0-9]|[3][0|1])[-]([0]?[1-9]|[1][0-2])[./-]([0-9]{4}|[0-9]{2})$"
+                    if not re.search(date_regx, params.get("ordered_date", None)):
+                        raise ValidationError(detail="Please choose ordered date in dd-mm-yyyy format.")
+                    kwargs["ordered_date__date"] = datetime.datetime.strptime(params.get("ordered_date"),
+                                                                              "%d-%m-%Y").strftime("%Y-%m-%d")
+                if params.get("brand_name", None):
+                    kwargs['order_details__product__brand__name__icontains'] = params.get("brand_name")
+
+                if params.get("category_name",None):
+                    kwargs['order_details__product__category__name__icontains'] = params.get("category_name")
+                result = result.filter(**kwargs)
+            return result
+
         elif self.request.user.is_seller:
             return self.model.objects.filter(seller=self.request.user, seller__is_seller=True,
                                              seller__is_staff=True).order_by('-ordered_date')
         raise PermissionDenied
-
+    """
 
 class OrderDetailsAPIView(RetrieveAPIView):
     serializer_class = OrderListSerializer

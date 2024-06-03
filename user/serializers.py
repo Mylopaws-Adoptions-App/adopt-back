@@ -58,14 +58,12 @@ class CustomTokenSerializer(serializers.ModelSerializer):
             profile = Profile.objects.create(user=obj.user)
         return ProfileSerializer(profile).data
 
-
 class AddressSerializer(serializers.ModelSerializer):
     user = serializers.ReadOnlyField(source='user.username')
 
     class Meta:
         model = Address
         fields = '__all__'
-
 
 class UserSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)

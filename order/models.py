@@ -33,8 +33,7 @@ class Order(models.Model):
     payable_amount = models.DecimalField(max_digits=6, decimal_places=2)
     order_status = models.CharField(max_length=50, choices=order_state_list, default="pending")
     ordered_date = models.DateTimeField(auto_now_add=True)
-    shipping_address = models.ForeignKey(
-        Address, related_name='shipping_address', on_delete=models.SET_NULL, blank=True, null=True)
+    shipping_address = models.ForeignKey(Address, on_delete=models.SET_NULL, blank=True, null=True)
     payment_status = models.CharField("Payment Status", max_length=50,
                                       choices=[('Pending', 'Pending'),
                                                ('Verified', 'Verified'),
@@ -45,7 +44,6 @@ class Order(models.Model):
     
     def __str__(self):
         return self.order_id
-
 
 class OrderAddress(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='order_addresses')

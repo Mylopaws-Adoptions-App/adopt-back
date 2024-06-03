@@ -36,13 +36,14 @@ class OrderItemInline(admin.TabularInline):
 
 class OrderAdmin(admin.ModelAdmin):
     list_display = ('order_id', 'user', 'payable_amount', 'ordered_date', 'order_status',)
-    #readonly_fields = (
-    #    'order_id', 'patym_order_uid', 'user', 'payment_status', 'payable_amount', 'ordered_date', 'mrp_total',
-    #    'delivery_cost', 'discount_coupon_amount', 'coupon', 'shipping_address', 'full_shipping_address',)
-
+    readonly_fields = ('order_id', 'patym_order_uid', 'user', 'payment_status', 'payable_amount', 'ordered_date', 'mrp_total',
+            'delivery_cost', 'discount_coupon_amount', 'coupon','shipping_address', 'full_shipping_address'
+    )
+    
     search_fields = ('patym_order_uid', 'order_id')
 
     inlines = [OrderItemInline]
+    
 
     def full_shipping_address(self, obj):
         order_add_obj = OrderAddress.objects.get(order=obj.id)
@@ -66,7 +67,7 @@ class OrderAdmin(admin.ModelAdmin):
                                                                                              order_add_obj.country,
                                                                                              order_add_obj.mobile_no,
                                                                                              address_type)
-
+    
     def has_add_permission(self, request):
         return False
 
@@ -83,14 +84,14 @@ class OrderAdmin(admin.ModelAdmin):
         #     return ['mrp_total']
 
         return self.readonly_fields
-
+    
     def get_queryset(self, request):
         order = super(OrderAdmin, self).get_queryset(request)
         if request.user.is_superuser:
             return order
         else:
             return order.filter(seller=request.user).distinct()
-
+    
 
 # Register your models here.
 admin.site.register(DeliveryCost, DeliveryCostAdmin)

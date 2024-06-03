@@ -73,7 +73,7 @@ class Address(models.Model):
     address2 = models.CharField("Address line 2", max_length=200, blank=True, null=True)
     zip_code = models.CharField("ZIP", max_length=12)
     phone_regex = RegexValidator(regex=r'^[0-9]{10}$',
-                                 message="Phone number must be entered in the format: '9999999999'. Up to 10 digits allowed.")
+                                message="Phone number must be entered in the format: '9999999999'. Up to 10 digits allowed.")
     mobile_no = models.CharField("Mobile No", max_length=10, validators=[phone_regex])
     city = models.CharField("City", max_length=50)
     state = models.CharField("State", max_length=50)
@@ -86,10 +86,6 @@ class Address(models.Model):
     def __str__(self):
         return self.fullname
 
-    # class Meta:
-    #     abstract = True
-
-
 class PhoneVerification(models.Model):
     seller = models.ForeignKey(get_user_model(), on_delete=models.CASCADE, related_name='user_verification')
     token = models.IntegerField(blank=False)
@@ -97,3 +93,4 @@ class PhoneVerification(models.Model):
 
     def __str__(self):
         return str(self.token)
+

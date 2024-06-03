@@ -91,6 +91,7 @@ class ListCreateAddressAPIView(generics.ListCreateAPIView):
         return queryset
 
     def perform_create(self, serializer):
+        print("Add address------", self.request.user)
         serializer.save(user=self.request.user)
 
 
