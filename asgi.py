@@ -1,3 +1,3 @@
-from channels.asgi import get_channel_layer
+from channels.layers import get_channel_layer
 
 channel_layer = get_channel_layer()
