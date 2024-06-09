@@ -1,0 +1,42 @@
+name: Deploy to EC2
+
+on:
+  push:
+    branches:
+      - staging
+
+env:
+  AWS_REGION: ap-south-1
+
+jobs:
+
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v3
+
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v2
+      with:
+        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        aws-region: ${{ env.AWS_REGION }}
+
+    - name: Deploy to EC2
+      env:
+        HOST: ${{ secrets.EC2_HOST }}
+        USER: ${{ secrets.EC2_USER }}
+        KEY: ${{ secrets.EC2_PRIVATE_KEY }}
+      run: |
+        scp -o StrictHostKeyChecking=no -ri $KEY ../../ $USER@$HOST:/home/ec2-user/
+        ssh -o StrictHostKeyChecking=no -i $KEY $USER@$HOST '
+          cd /home/ec2-user
+          docker-compose down
+          python3 manage.py makemigrations
+          python3 manage.py migrate
+          python3 manage.py collectstatic
+          docker-compose up -d --build
+        '
