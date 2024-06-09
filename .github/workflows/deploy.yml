@@ -25,18 +25,26 @@ jobs:
         aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
         aws-region: ${{ env.AWS_REGION }}
 
+    - name: Prepare SSH key
+      run: echo "${{ secrets.EC2_PRIVATE_KEY }}" > private_key.pem
+      shell: bash
+
+    - name: Set permissions for SSH key
+      run: chmod 600 private_key.pem
+      shell: bash
+
     - name: Deploy to EC2
       env:
         HOST: ${{ secrets.EC2_HOST }}
         USER: ${{ secrets.EC2_USER }}
-        KEY: ${{ secrets.EC2_PRIVATE_KEY }}
       run: |
-        scp -o StrictHostKeyChecking=no -ri $KEY ../../ $USER@$HOST:/home/ec2-user/
-        ssh -o StrictHostKeyChecking=no -i $KEY $USER@$HOST '
+        scp -o StrictHostKeyChecking=no -i private_key.pem -r ../.. $USER@$HOST:/home/ec2-user
+        ssh -o StrictHostKeyChecking=no -i private_key.pem $USER@$HOST '
           cd /home/ec2-user
           docker-compose down
           python3 manage.py makemigrations
           python3 manage.py migrate
-          python3 manage.py collectstatic
+          python3 manage.py collectstatic --noinput
           docker-compose up -d --build
         '
+      shell: bash
