@@ -49,7 +49,7 @@ jobs:
         USER: ${{ secrets.EC2_USER }}
       run: |
         echo "Testing SSH connection..."
-        ssh -v -o StrictHostKeyChecking=no -i private_key.pem $USER@$HOST "echo 'SSH connection successful'"
+        ssh -vvv -o StrictHostKeyChecking=no -i private_key.pem $USER@$HOST "echo 'SSH connection successful'"
       shell: bash
 
     - name: Deploy to EC2
