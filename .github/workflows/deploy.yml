@@ -9,7 +9,6 @@ env:
   AWS_REGION: ap-south-1
 
 jobs:
-
   deploy:
     name: Deploy
     runs-on: ubuntu-latest
@@ -26,11 +25,22 @@ jobs:
         aws-region: ${{ env.AWS_REGION }}
 
     - name: Prepare SSH key
-      run: echo "${{ secrets.EC2_PRIVATE_KEY }}" > private_key.pem
+      run: |
+        echo "${{ secrets.EC2_PRIVATE_KEY }}" > private_key.pem
+        cat private_key.pem
       shell: bash
 
     - name: Set permissions for SSH key
       run: chmod 600 private_key.pem
+      shell: bash
+
+    - name: Test SSH connection
+      env:
+        HOST: ${{ secrets.EC2_HOST }}
+        USER: ${{ secrets.EC2_USER }}
+      run: |
+        echo "Testing SSH connection..."
+        ssh -v -o StrictHostKeyChecking=no -i private_key.pem $USER@$HOST "echo 'SSH connection successful'"
       shell: bash
 
     - name: Deploy to EC2
@@ -38,9 +48,9 @@ jobs:
         HOST: ${{ secrets.EC2_HOST }}
         USER: ${{ secrets.EC2_USER }}
       run: |
-        scp -o StrictHostKeyChecking=no -i private_key.pem -r ./* $USER@$HOST:/home/ec2-user
+        scp -o StrictHostKeyChecking=no -i private_key.pem -r ./* $USER@$HOST:/home/ec2-user/adopt-backend
         ssh -o StrictHostKeyChecking=no -i private_key.pem $USER@$HOST '
-          cd /home/ec2-user
+          cd /home/ec2-user/adopt-backend
           docker-compose down
           python3 manage.py makemigrations
           python3 manage.py migrate
