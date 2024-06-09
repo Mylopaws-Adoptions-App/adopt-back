@@ -34,6 +34,15 @@ jobs:
       run: chmod 600 private_key.pem
       shell: bash
 
+    - name: Verify Key and User
+      env:
+        HOST: ${{ secrets.EC2_HOST }}
+        USER: ${{ secrets.EC2_USER }}
+      run: |
+        echo "User: $USER"
+        ssh-keygen -lf private_key.pem
+      shell: bash
+
     - name: Test SSH connection
       env:
         HOST: ${{ secrets.EC2_HOST }}
@@ -57,4 +66,8 @@ jobs:
           python3 manage.py collectstatic --noinput
           docker-compose up -d --build
         '
+      shell: bash
+
+    - name: Cleanup
+      run: rm private_key.pem
       shell: bash
