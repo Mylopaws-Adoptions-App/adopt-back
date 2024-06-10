@@ -3,13 +3,12 @@ name: Deploy to EC2
 on:
   push:
     branches:
-      - staging
+      - dev
 
 env:
   AWS_REGION: ap-south-1
 
 jobs:
-
   deploy:
     name: Deploy
     runs-on: ubuntu-latest
@@ -25,18 +24,51 @@ jobs:
         aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
         aws-region: ${{ env.AWS_REGION }}
 
+    - name: Prepare SSH key
+      run: |
+        echo "${{ secrets.EC2_PRIVATE_KEY }}" > private_key.pem
+        cat private_key.pem
+      shell: bash
+
+    - name: Set permissions for SSH key
+      run: chmod 600 private_key.pem
+      shell: bash
+
+    - name: Verify Key and User
+      env:
+        HOST: ${{ secrets.EC2_HOST }}
+        USER: ${{ secrets.EC2_USER }}
+      run: |
+        echo "User: $USER"
+        ssh-keygen -lf private_key.pem
+      shell: bash
+
+    - name: Test SSH connection
+      env:
+        HOST: ${{ secrets.EC2_HOST }}
+        USER: ${{ secrets.EC2_USER }}
+      run: |
+        echo "Testing SSH connection..."
+        ssh -vvv -o StrictHostKeyChecking=no -i private_key.pem $USER@$HOST "echo 'SSH connection successful'"
+      shell: bash
+
     - name: Deploy to EC2
       env:
         HOST: ${{ secrets.EC2_HOST }}
         USER: ${{ secrets.EC2_USER }}
-        KEY: ${{ secrets.EC2_PRIVATE_KEY }}
       run: |
-        scp -o StrictHostKeyChecking=no -ri $KEY ../../ $USER@$HOST:/home/ec2-user/
-        ssh -o StrictHostKeyChecking=no -i $KEY $USER@$HOST '
-          cd /home/ec2-user
+        echo "Starting deployment..."
+        ssh -o StrictHostKeyChecking=no -i private_key.pem $USER@$HOST '
+          cd /home/ec2-user/
+          git pull origin dev
           docker-compose down
-          python3 manage.py makemigrations
-          python3 manage.py migrate
-          python3 manage.py collectstatic
           docker-compose up -d --build
+          docker-compose exec web python3 manage.py makemigrations
+          docker-compose exec web python3 manage.py migrate
+          docker-compose exec web python3 manage.py collectstatic --noinput
         '
+      shell: bash
+
+    - name: Cleanup
+      run: rm private_key.pem
+      shell: bash
