@@ -59,7 +59,7 @@ jobs:
       run: |
         echo "Starting deployment..."
         ssh -o StrictHostKeyChecking=no -i private_key.pem $USER@$HOST '
-          cd /home/ec2-user/
+          cd /home/ec2-user/adopt-back
           git pull origin dev
           docker-compose down
           docker-compose up -d --build
