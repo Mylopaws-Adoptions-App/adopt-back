@@ -38,6 +38,14 @@ from order.serializers import OrderListSerializer
 from .serializers import PasswordChangeConfirmSerializer
 from user.serializers import UserSerializer, CustomTokenSerializer
 
+from rest_framework import viewsets
+from rest_framework.response import Response
+from rest_framework.decorators import action
+from vehicleTrack.models import Vehicle
+from vehicleTrack.serializers import VehicleSerializer
+from channels.layers import get_channel_layer
+from asgiref.sync import async_to_sync
+
 
 class GuestOnlyView(View):
     def dispatch(self, request, *args, **kwargs):
@@ -68,7 +76,8 @@ class SignUpView(GuestOnlyView, FormView):
 
         messages.success(request, 'You are successfully signed up!')
         permission = Permission.objects.filter(
-            (Q(codename__contains='product') | Q(codename__contains='order')) & ~Q(codename__contains='delete')
+            (Q(codename__contains='product') | Q(codename__contains='order')) & ~Q(
+                codename__contains='delete')
         )
         # print(permission.query)
         for i in permission:
@@ -83,7 +92,7 @@ def user_login(request):
         username = request.POST.get('username')
         password = request.POST.get('password')
         user = authenticate(username=username, password=password)
-        if user: 
+        if user:
             if user.is_superuser or (user.is_staff and user.is_seller and user.is_active):
                 login(request, user)
                 return redirect('/admin/')  # or your url name
@@ -132,8 +141,10 @@ class LogInView(GuestOnlyView, FormView):
 
         login(request, form.user_cache)
 
-        redirect_to = request.POST.get(REDIRECT_FIELD_NAME, request.GET.get(REDIRECT_FIELD_NAME))
-        url_is_safe = is_safe_url(redirect_to, allowed_hosts=request.get_host(), require_https=request.is_secure())
+        redirect_to = request.POST.get(
+            REDIRECT_FIELD_NAME, request.GET.get(REDIRECT_FIELD_NAME))
+        url_is_safe = is_safe_url(
+            redirect_to, allowed_hosts=request.get_host(), require_https=request.is_secure())
 
         if url_is_safe:
             return redirect(redirect_to)
@@ -158,7 +169,7 @@ class LoginSellerView(APIView):
         password = self.request.POST.get('password')
         user = authenticate(username=username, password=password)
         if user:
-            if user.is_staff and user.is_seller and user.is_active: 
+            if user.is_staff and user.is_seller and user.is_active:
                 login(request, user)
                 token, _ = Token.objects.get_or_create(user=user)
                 return Response({'token': token.key}, status=status.HTTP_200_OK)
@@ -174,7 +185,8 @@ class PasswordResetView(APIView):
         username = self.request.POST.get('username')
         UserModel = get_user_model()
         try:
-            seller = UserModel.objects.get(username=username, is_seller=True, is_staff=True)
+            seller = UserModel.objects.get(
+                username=username, is_seller=True, is_staff=True)
         except UserModel.DoesNotExist:
             return Response({'detail': 'Seller with this username does not exist.'}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -203,7 +215,8 @@ class PasswordResetConfirmView(APIView):
             except PhoneVerification.DoesNotExist:
                 return Response({'message': 'OTP has been expired.'}, status=status.HTTP_200_OK)
 
-            phone_obj.seller.set_password(serializer.validated_data['password'])
+            phone_obj.seller.set_password(
+                serializer.validated_data['password'])
             phone_obj.seller.save()
             phone_obj.delete()
             return Response({'detail': 'Password updated successfully.'}, status=status.HTTP_200_OK)
@@ -214,6 +227,7 @@ class PasswordResetConfirmView(APIView):
 class OrderListDetailsAPIView(ListAPIView):
     serializer_class = OrderListSerializer
     model = serializer_class.Meta.model
+
     def get_queryset(self):
         flag = False
         if self.request.user.is_seller and self.request.user.is_admin_seller:
@@ -239,14 +253,17 @@ class OrderListDetailsAPIView(ListAPIView):
                 if params.get("ordered_date", None):
                     date_regx = "^([0]?[1-9]|[1|2][0-9]|[3][0|1])[-]([0]?[1-9]|[1][0-2])[./-]([0-9]{4}|[0-9]{2})$"
                     if not re.search(date_regx, params.get("ordered_date", None)):
-                        raise ValidationError(detail="Please choose ordered date in dd-mm-yyyy format.")
+                        raise ValidationError(
+                            detail="Please choose ordered date in dd-mm-yyyy format.")
                     kwargs["ordered_date__date"] = datetime.datetime.strptime(params.get("ordered_date"),
                                                                               "%d-%m-%Y").strftime("%Y-%m-%d")
                 if params.get("brand_name", None):
-                    kwargs['order_details__product__brand__name__icontains'] = params.get("brand_name")
+                    kwargs['order_details__product__brand__name__icontains'] = params.get(
+                        "brand_name")
 
                 if params.get("category_name", None):
-                    kwargs['order_details__product__category__name__icontains'] = params.get("category_name")
+                    kwargs['order_details__product__category__name__icontains'] = params.get(
+                        "category_name")
                 result = result.filter(**kwargs)
             return result
 
@@ -285,6 +302,7 @@ class OrderListDetailsAPIView(ListAPIView):
         raise PermissionDenied
     """
 
+
 class OrderDetailsAPIView(RetrieveAPIView):
     serializer_class = OrderListSerializer
     model = serializer_class.Meta.model
@@ -320,7 +338,8 @@ class OrderUpdateAPIView(UpdateAPIView):
         order_state_dict = dict(order_state_list)
         if order_status not in order_state_dict.keys():
             return Response(
-                {'order_status': 'Please choose anyone of the given: ' + ", ".join(order_state_dict.keys())},
+                {'order_status': 'Please choose anyone of the given: ' +
+                    ", ".join(order_state_dict.keys())},
                 status=status.HTTP_400_BAD_REQUEST)
 
         if self.request.user.is_seller and self.request.user.is_admin_seller:
@@ -330,7 +349,8 @@ class OrderUpdateAPIView(UpdateAPIView):
             instance = get_object_or_404(self.model, order_id=self.kwargs["order_id"], seller=self.request.user,
                                          seller__is_seller=True, seller__is_staff=True)
 
-        serializer = self.get_serializer(instance, data={"order_status": order_status}, partial=True)
+        serializer = self.get_serializer(
+            instance, data={"order_status": order_status}, partial=True)
         if serializer.is_valid():
             msg = "Order status modify from " + instance.order_status + " to " + order_state_dict[
                 order_status].lower() + " successfully"
@@ -338,3 +358,31 @@ class OrderUpdateAPIView(UpdateAPIView):
             return Response({"success": msg, "data": serializer.data}, status=status.HTTP_200_OK)
         else:
             return Response({"message": "failed", "details": serializer.errors})
+
+
+class VehicleViewSet(viewsets.ModelViewSet):
+    queryset = Vehicle.objects.all()
+    serializer_class = VehicleSerializer
+
+    @action(detail=True, methods=['post'])
+    def update_location(self, request, pk=None):
+        vehicle = self.get_object()
+        latitude = request.data.get('latitude')
+        longitude = request.data.get('longitude')
+
+        vehicle.latitude = latitude
+        vehicle.longitude = longitude
+        vehicle.save()
+
+        # Send the location update to the WebSocket channel
+        channel_layer = get_channel_layer()
+        async_to_sync(channel_layer.group_send)(
+            f'vehicle_{vehicle.id}',
+            {
+                'type': 'location_update',
+                'latitude': latitude,
+                'longitude': longitude
+            }
+        )
+
+        return Response({'status': 'location updated', 'longitude': longitude, 'latitude': latitude})

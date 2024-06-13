@@ -54,7 +54,7 @@ INSTALLED_APPS = [
     'allauth.socialaccount.providers.google',
     'storages',
     'channels',
-
+    'vehicleTrack',
     'bootstrap4',
     'api',
     'chat',
