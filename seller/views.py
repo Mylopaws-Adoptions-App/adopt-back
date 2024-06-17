@@ -14,7 +14,6 @@ from rest_framework.authentication import TokenAuthentication
 from rest_framework.exceptions import ValidationError
 
 from django.db.models import Q
-from django.urls import reverse
 from django.contrib import messages
 from django.views.generic import View, FormView
 from django.contrib.auth.models import Permission
@@ -50,8 +49,6 @@ from asgiref.sync import async_to_sync
 class GuestOnlyView(View):
     def dispatch(self, request, *args, **kwargs):
         # Redirect to the index page if the user already authenticated
-        print(request.user)
-        print(request.user.is_authenticated)
         if request.user.is_authenticated:
             return redirect('/admin/')
         # return redirect(settings.LOGIN_REDIRECT_URL)
@@ -68,6 +65,8 @@ class SignUpView(GuestOnlyView, FormView):
         user = form.save(commit=False)
         user.is_seller = True
         user.is_staff = True
+        user.profile.categories.set(form.cleaned_data['categories'])
+        user.profile.subcategories.set(form.cleaned_data['subcategories'])
         user.save()
         raw_password = form.cleaned_data['password1']
 
@@ -106,16 +105,6 @@ def user_login(request):
 class LogInView(GuestOnlyView, FormView):
     template_name = 'seller/log_in.html'
     form_class = SignInForm
-
-    # @staticmethod
-    # def get_form_class(**kwargs):
-    #     if settings.DISABLE_USERNAME or settings.LOGIN_VIA_EMAIL:
-    #         return SignInViaEmailForm
-    #
-    #     if settings.LOGIN_VIA_EMAIL_OR_USERNAME:
-    #         return SignInViaEmailOrUsernameForm
-    #
-    #     return SignInViaUsernameForm
 
     @method_decorator(sensitive_post_parameters('password'))
     @method_decorator(csrf_protect)
@@ -268,40 +257,6 @@ class OrderListDetailsAPIView(ListAPIView):
             return result
 
         raise PermissionDenied
-    """
-    def get_queryset(self):
-        if self.request.user.is_seller and self.request.user.is_admin_seller:
-            result = self.model.objects.all()
-            params = self.request.query_params
-            if len(params) > 0:
-                kwargs = {}
-                order_state_dict = dict(order_state_list)
-                if params.get('order_status', None):
-                    if params.get("order_status") not in order_state_dict.keys():
-                        raise ValidationError(
-                            detail="Please choose order status anyone of the given: {}".format(",".join(order_state_dict.keys())))
-                    kwargs["order_status"] = params.get('order_status')
-
-                if params.get("ordered_date", None):
-                    date_regx = "^([0]?[1-9]|[1|2][0-9]|[3][0|1])[-]([0]?[1-9]|[1][0-2])[./-]([0-9]{4}|[0-9]{2})$"
-                    if not re.search(date_regx, params.get("ordered_date", None)):
-                        raise ValidationError(detail="Please choose ordered date in dd-mm-yyyy format.")
-                    kwargs["ordered_date__date"] = datetime.datetime.strptime(params.get("ordered_date"),
-                                                                              "%d-%m-%Y").strftime("%Y-%m-%d")
-                if params.get("brand_name", None):
-                    kwargs['order_details__product__brand__name__icontains'] = params.get("brand_name")
-
-                if params.get("category_name",None):
-                    kwargs['order_details__product__category__name__icontains'] = params.get("category_name")
-                result = result.filter(**kwargs)
-            return result
-
-        elif self.request.user.is_seller:
-            return self.model.objects.filter(seller=self.request.user, seller__is_seller=True,
-                                             seller__is_staff=True).order_by('-ordered_date')
-        raise PermissionDenied
-    """
-
 
 class OrderDetailsAPIView(RetrieveAPIView):
     serializer_class = OrderListSerializer
@@ -386,3 +341,12 @@ class VehicleViewSet(viewsets.ModelViewSet):
         )
 
         return Response({'status': 'location updated', 'longitude': longitude, 'latitude': latitude})
+
+
+class CategoryListView(APIView):
+    def get(self, request):
+        category = {
+            'Travel': ['Intracity', 'Intercity', 'Train']
+        }
+
+        return Response({'status': 200, 'category': category})
