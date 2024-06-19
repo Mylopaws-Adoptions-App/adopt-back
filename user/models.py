@@ -7,6 +7,18 @@ from django.contrib.auth.models import User
 is_seller = models.BooleanField('Seller', default=False).contribute_to_class(User, 'is_seller')
 is_admin_seller = models.BooleanField('Seller', default=False).contribute_to_class(User, 'is_admin_seller')
 
+class Category(models.Model):
+    name = models.CharField(max_length=255)
+
+    def __str__(self):
+        return self.name
+
+class Subcategory(models.Model):
+    name = models.CharField(max_length=255)
+    category = models.ForeignKey(Category, related_name='subcategories', on_delete=models.CASCADE)
+
+    def __str__(self):
+        return self.name
 
 class ActiveProfileManager(models.Manager):
 
@@ -41,6 +53,8 @@ class Profile(models.Model):
     hide = models.BooleanField(default=False)
     is_deleted = models.BooleanField(default=False)
     bio = models.CharField(max_length=500, blank=True, null=True)
+    categories = models.ManyToManyField(Category, related_name='profiles', blank=True)
+    subcategories = models.ManyToManyField(Subcategory, related_name='profiles', blank=True)
 
     # phone_number = models.CharField(max_length=50, blank=True, null=True)
 

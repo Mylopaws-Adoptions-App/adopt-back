@@ -28,6 +28,7 @@ urlpatterns = [
     path('vehicles/<int:pk>/', vehicle_detail, name='vehicle-detail'),
     path('vehicles/<int:pk>/update_location/',
          update_location, name='update-location'),
+    path('category/', views.CategoryListView.as_view(), name='category-list'),
 ]
 
 urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

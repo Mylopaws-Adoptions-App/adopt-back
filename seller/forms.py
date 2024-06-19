@@ -3,10 +3,13 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 from django.forms import ValidationError
 import re
+from user.models import Category, Subcategory
 
 
 # Create your forms here.
 class SignUpForm(UserCreationForm):
+    categories = forms.ModelMultipleChoiceField(queryset=Category.objects.all(), required=False, widget=forms.CheckboxSelectMultiple)
+    subcategories = forms.ModelMultipleChoiceField(queryset=Subcategory.objects.all(), required=False, widget=forms.CheckboxSelectMultiple)
     def __init__(self, *args, **kwargs):
         super(SignUpForm, self).__init__(*args, **kwargs)
         self.fields['username'].label = "Mobile Number"
@@ -25,6 +28,8 @@ class SignUpForm(UserCreationForm):
         username = self.cleaned_data.get('username')
         password1 = self.cleaned_data.get('password1')
         password2 = self.cleaned_data.get('password2')
+        categories = self.cleaned_data.get('categories')
+        subcategories = self.cleaned_data.get('subcategories')
         print(username, password1, password2)
         mobile_regex = '^[0-9]{10}$' # '^(\+)([91])(\d{11})$'
         if len(username) > 10:
@@ -36,7 +41,16 @@ class SignUpForm(UserCreationForm):
         if user:
             raise ValidationError('You can not use this username.')
 
-        
+        if password1 and password1 != password2:
+            raise ValidationError("Password and Confirm password do not match.")
+
+        # Ensure categories and subcategories are provided if the user is a seller
+        if self.cleaned_data.get('is_seller'):
+            if not categories:
+                self._errors['categories'] = self.error_class(['This field is required for sellers.'])
+            if not subcategories:
+                self._errors['subcategories'] = self.error_class(['This field is required for sellers.'])
+
         return self.cleaned_data
 
 
