@@ -64,7 +64,8 @@ INSTALLED_APPS = [
     'order',
     'seller',
     'payments',
-    'ads'
+    'ads',
+    'pricecalculator'
 ]
 
 MIDDLEWARE = [
@@ -261,3 +262,5 @@ STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
 STATICFILES_DIRS = [
     os.path.join(BASE_DIR,'static')
 ]
+
+GOOGLE_MAPS_API_KEY = 'AIzaSyBRMnFrUl0YIT09kcW6qEKQhLkk4JbtcdQ'
