@@ -14,3 +14,4 @@ class Vehicle(models.Model):
 class Driver(models.Model):
     name = models.CharField(max_length=255)
     vehicle = models.OneToOneField(Vehicle, on_delete=models.CASCADE)
+    is_available = models.BooleanField(default=True)

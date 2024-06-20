@@ -65,6 +65,7 @@ INSTALLED_APPS = [
     'seller',
     'payments',
     'ads',
+    'pricecalculator',
     'travel'
 ]
 
@@ -262,3 +263,5 @@ STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
 STATICFILES_DIRS = [
     os.path.join(BASE_DIR,'static')
 ]
+
+GOOGLE_MAPS_API_KEY = 'AIzaSyBRMnFrUl0YIT09kcW6qEKQhLkk4JbtcdQ'
