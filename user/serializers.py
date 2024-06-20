@@ -1,4 +1,5 @@
-import json, re
+import json
+import re
 
 from django.contrib.auth.models import Permission
 from django.contrib.auth import get_user_model
@@ -6,10 +7,22 @@ from django.db.models import Q
 from dj_rest_auth.models import TokenModel
 from rest_framework import serializers
 
-from .models import Profile, Address
+from .models import Profile, Address, Category, Subcategory
 from api.serializers import PetListSerializer
 
 UserModel = get_user_model()
+
+
+class CategorySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Category
+        fields = ['id', 'name']
+
+
+class SubcategorySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Subcategory
+        fields = ['id', 'name', 'category']
 
 
 class ProfileSerializer(serializers.ModelSerializer):
@@ -17,12 +30,15 @@ class ProfileSerializer(serializers.ModelSerializer):
     username = serializers.SerializerMethodField(read_only=True)
     data = serializers.SerializerMethodField()
     rescued_pets = serializers.SerializerMethodField()
+    categories = CategorySerializer(many=True, read_only=True)
+    subcategories = SubcategorySerializer(many=True, read_only=True)
 
     class Meta:
         model = Profile
         fields = ('id', 'username', 'user', 'job', 'created_at', 'photo',
-                  'data', 'reg_token', 'name', 'age', 'email', "rescued_pets", 'bio')
-        read_only_fields = ('id', 'user', 'created_at', 'photo', 'usename', 'rescued_pets')
+                  'data', 'reg_token', 'name', 'age', 'email', "rescued_pets", 'bio', 'categories', 'subcategories')
+        read_only_fields = ('id', 'user', 'created_at',
+                            'photo', 'usename', 'rescued_pets')
 
     def get_username(selq, instance):
         return instance.user.username
@@ -58,12 +74,14 @@ class CustomTokenSerializer(serializers.ModelSerializer):
             profile = Profile.objects.create(user=obj.user)
         return ProfileSerializer(profile).data
 
+
 class AddressSerializer(serializers.ModelSerializer):
     user = serializers.ReadOnlyField(source='user.username')
 
     class Meta:
         model = Address
         fields = '__all__'
+
 
 class UserSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)
@@ -79,7 +97,8 @@ class UserSerializer(serializers.ModelSerializer):
         )
 
         permission = Permission.objects.filter(
-            (Q(codename__contains='product') | Q(codename__contains='order')) & ~Q(codename__contains='delete')
+            (Q(codename__contains='product') | Q(codename__contains='order')) & ~Q(
+                codename__contains='delete')
         )
 
         for i in permission:
@@ -106,7 +125,8 @@ class UserSerializer(serializers.ModelSerializer):
                 {"password": "Password and Confirm password doesn't match."})
 
         if len(username) > 10:
-            raise serializers.ValidationError({"username": 'A minimum of 10 digit mobile number is required.'})
+            raise serializers.ValidationError(
+                {"username": 'A minimum of 10 digit mobile number is required.'})
         elif not re.search(mobile_regex, username):
             raise serializers.ValidationError(
                 {"username": "Phone number up to 10 digits allowed."})

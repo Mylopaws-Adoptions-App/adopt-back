@@ -65,7 +65,8 @@ INSTALLED_APPS = [
     'seller',
     'payments',
     'ads',
-    'pricecalculator'
+    'pricecalculator',
+    'travel'
 ]
 
 MIDDLEWARE = [

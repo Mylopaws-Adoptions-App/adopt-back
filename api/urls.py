@@ -50,6 +50,8 @@ urlpatterns = [
     path('tracking/', include('vehicleTrack.urls')),
     path('seller/', include('seller.urls')),
     path('pricecalculator/', include('pricecalculator.urls')),
+    path('travel/', include('travel.urls')),
+
     path('seller/registration/', CreateSellerView.as_view(), name='register_seller'),
     path('seller/login/', LoginSellerView.as_view(), name='login_seller'),
     path('seller/password/reset/', PasswordResetView.as_view(), name='password_reset'),
