@@ -39,8 +39,10 @@ class RideViewSet(viewsets.ModelViewSet):
     
     def is_valid_booking_time(self, booking_time):
         now = timezone.now()
-        max_booking_time = now + timezone.timedelta(days=3)
-        return now <= booking_time <= max_booking_time
+        next_day_midnight = (now + timezone.timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+        max_booking_time = next_day_midnight + timezone.timedelta(days=3)
+        return next_day_midnight <= booking_time <= max_booking_time
+
     
     
     @action(detail=True, methods=['post'])
