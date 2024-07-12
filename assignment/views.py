@@ -96,7 +96,7 @@ def greedy_with_local_search(rides, drivers, date):
 @api_view(['POST'])
 def assign_drivers(request):
     try:
-        tomorrow = request.data.get('booking_time')
+        tomorrow = timezone.now().date() + timezone.timedelta(days=1)
         drivers = list(Driver.objects.filter(is_available=True).prefetch_related('vehicle'))
         rides = list(Ride.objects.filter(booking_time__date=tomorrow)
                      .order_by('booking_time')
