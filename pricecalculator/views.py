@@ -15,15 +15,20 @@ from .serializers import RideSerializer, StopSerializer
 class RideViewSet(viewsets.ModelViewSet):
     queryset = Ride.objects.all()
     serializer_class = RideSerializer
-    # permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated]
 
     def create(self, request, *args, **kwargs):
-        # api_key = request.headers.get('Authorization')
-        # api_key = api_key[6:]
+        api_key = request.headers.get('Authorization')
+        api_key = api_key[6:]
         customer_id = request.data.get('customer_id')
-        # token = Token.objects.filter(user_id=customer_id).first()
-        # if api_key != token.key:
-        #     return Response(status=status.HTTP_401_UNAUTHORIZED)
+        token = Token.objects.filter(user_id=customer_id).first()
+        if api_key != token.key:
+            return Response(status=status.HTTP_401_UNAUTHORIZED)
+        price_response = self.calculate_price(request)
+
+        # Add the calculated price and distance to the request data
+        request.data['total_price'] = price_response.data['total_price']
+        request.data['total_distance'] = price_response.data['total_distance']
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         self.perform_create(serializer)
@@ -45,32 +50,43 @@ class RideViewSet(viewsets.ModelViewSet):
         max_booking_time = next_day_midnight + timezone.timedelta(days=3)
         return next_day_midnight <= booking_time <= max_booking_time
 
-    @action(detail=True, methods=['post'])
-    def calculate_price(self, request, pk=None):
-        ride = self.get_object()
+    @action(detail=False, methods=['post'])
+    def calculate_price(self, request):
+        stops_data = request.data.get('stops', [])
+        car_type = request.data.get('carType', 'hatchback')
+        round_trip = request.data.get('roundTrip', False)
+
+        # Calculate total distance and waiting time
         total_distance = 0
-        stops = Stop.objects.filter(ride=ride)
+        total_waiting_time = 0
 
-        for i in range(len(stops) - 1):
-            origin = stops[i]
-            destination = stops[i + 1]
+        for i in range(len(stops_data) - 1):
+            origin = stops_data[i]
+            destination = stops_data[i + 1]
             distance = self.get_distance(
-                origin.latitude, origin.longitude, destination.latitude, destination.longitude)
+                origin['latitude'], origin['longitude'],
+                destination['latitude'], destination['longitude']
+            )
             total_distance += distance
-        ride.total_price = self.compute_total_price(
-            ride, total_distance, stops)
-        
-        if ride.roundTrip:
-            lastLocation = stops[-1]
-            originLocation = stops[0]
-            distance = self.get_distance(
-                lastLocation.latitude, lastLocation.longitude, originLocation.latitude, originLocation.longitude)
-            total_distance = total_distance + distance
-        ride.total_distance = total_distance
+            total_waiting_time += origin.get('waiting_time', 0)
 
-        ride.save()
+        # Calculate price
+        total_price = self.compute_total_price(
+            total_distance, total_waiting_time, car_type, round_trip
+        )
+        if round_trip is True:
+            last_stop = stops_data[-1]
+            first_stop = stops_data[0]
+            return_distance = self.get_distance(
+                last_stop['latitude'], last_stop['longitude'],
+                first_stop['latitude'], first_stop['longitude']
+            )
+            total_distance += return_distance
 
-        return Response({'total_distance': total_distance, 'total_price': ride.total_price})
+        return Response(data={
+            'total_distance': total_distance,
+            'total_price': total_price
+        }, status=status.HTTP_200_OK)
 
     def get_distance(self, lat1, lon1, lat2, lon2):
         api_key = settings.GOOGLE_MAPS_API_KEY
@@ -80,17 +96,16 @@ class RideViewSet(viewsets.ModelViewSet):
         distance = data['rows'][0]['elements'][0]['distance']['value'] / 1000
         return distance
 
-    def compute_total_price(self, ride, one_way_distance, stops):
+    def compute_total_price(self, one_way_distance, waiting_time, car_type, round_trip):
         if one_way_distance % 5 != 0:
             one_way_distance = ((one_way_distance // 5) + 1) * 5
         waiting_time_fare = 100
         cost_per_km = 50
 
-        waiting_time = sum([stop.waiting_time for stop in stops])
         total_price = (one_way_distance * cost_per_km)
-        if ride.carType == 'suv':
+        if car_type == 'suv':
             total_price = total_price * 1.3
-        if ride.roundTrip:
+        if round_trip:
             total_price = total_price * 1.3
         total_price = total_price + (waiting_time * waiting_time_fare)
         return total_price

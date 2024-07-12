@@ -8,5 +8,5 @@ router.register(r'rides', RideViewSet, basename='ride')
 urlpatterns = router.urls
 
 urlpatterns += [
-    path('rides/<int:pk>/calculate_price/', RideViewSet.as_view({'post': 'calculate_price'}), name='calculate-price')
+    path('rides/calculate_price/', RideViewSet.as_view({'post': 'calculate_price'}), name='calculate-price')
 ]
