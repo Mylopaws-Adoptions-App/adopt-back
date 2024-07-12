@@ -51,6 +51,7 @@ urlpatterns = [
     path('seller/', include('seller.urls')),
     path('pricecalculator/', include('pricecalculator.urls')),
     path('travel/', include('travel.urls')),
+    path('assignment/', include('assignment.urls')),
 
     path('seller/registration/', CreateSellerView.as_view(), name='register_seller'),
     path('seller/login/', LoginSellerView.as_view(), name='login_seller'),
