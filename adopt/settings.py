@@ -66,7 +66,8 @@ INSTALLED_APPS = [
     'payments',
     'ads',
     'pricecalculator',
-    'travel'
+    'travel',
+    'assignment'
 ]
 
 MIDDLEWARE = [
@@ -265,3 +266,22 @@ STATICFILES_DIRS = [
 ]
 
 GOOGLE_MAPS_API_KEY = 'AIzaSyBRMnFrUl0YIT09kcW6qEKQhLkk4JbtcdQ'
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'file': {
+            'level': 'INFO',
+            'class': 'logging.FileHandler',
+            'filename': 'driver_assignment.log',
+        },
+    },
+    'loggers': {
+        '': {  # root logger
+            'handlers': ['file'],
+            'level': 'INFO',
+            'propagate': True,
+        },
+    },
+}

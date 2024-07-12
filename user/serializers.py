@@ -38,9 +38,9 @@ class ProfileSerializer(serializers.ModelSerializer):
         fields = ('id', 'username', 'user', 'job', 'created_at', 'photo',
                   'data', 'reg_token', 'name', 'age', 'email', "rescued_pets", 'bio', 'categories', 'subcategories')
         read_only_fields = ('id', 'user', 'created_at',
-                            'photo', 'usename', 'rescued_pets')
+                            'photo', 'username', 'rescued_pets')
 
-    def get_username(selq, instance):
+    def get_username(self, instance):
         return instance.user.username
 
     def get_data(self, obj):

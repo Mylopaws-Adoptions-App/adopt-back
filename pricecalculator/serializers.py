@@ -2,7 +2,6 @@ from rest_framework import serializers
 from vehicleTrack.models import Driver
 from user.models import Profile
 from .models import Ride, Stop
-from rest_framework.authtoken.models import Token
 
 class ProfileSerializer(serializers.ModelSerializer):
     class Meta:
@@ -22,18 +21,17 @@ class StopSerializer(serializers.ModelSerializer):
 class RideSerializer(serializers.ModelSerializer):
     stops = StopSerializer(many=True)
     customer_id = serializers.PrimaryKeyRelatedField(queryset=Profile.objects.all(), source='customer')
-    driver_id = serializers.PrimaryKeyRelatedField(queryset=Driver.objects.all(), source='driver')
+    # driver_id = serializers.PrimaryKeyRelatedField(queryset=Driver.objects.all(), source='driver')
 
     class Meta:
         model = Ride
-        fields = ['id', 'customer_id', 'driver_id', 'stops', 'total_distance', 'total_price', 'booking_time']
+        fields = ['id', 'customer_id', 'stops', 'total_distance', 'total_price', 'booking_time', 'carType', 'roundTrip']
 
     def create(self, validated_data):
         
         stops_data = validated_data.pop('stops')
         customer = validated_data.pop('customer')
-        driver = validated_data.pop('driver')
-        ride = Ride.objects.create(customer=customer, driver=driver, **validated_data)
+        ride = Ride.objects.create(customer=customer, **validated_data)
         for stop_data in stops_data:
             stop = Stop.objects.create(**stop_data)
             ride.stops.add(stop)
@@ -42,10 +40,11 @@ class RideSerializer(serializers.ModelSerializer):
     def update(self, instance, validated_data):
         stops_data = validated_data.pop('stops')
         instance.customer = validated_data.get('customer', instance.customer)
-        instance.driver = validated_data.get('driver', instance.driver)
         instance.total_distance = validated_data.get('total_distance', instance.total_distance)
         instance.total_price = validated_data.get('total_price', instance.total_price)
         instance.booking_time = validated_data.get('booking_time', instance.booking_time)
+        instance.carType = validated_data.get('carType', instance.carType)
+        instance.roundTrip = validated_data.get('roundTrip', instance.roundTrip)
         instance.save()
 
         # Clear existing stops
