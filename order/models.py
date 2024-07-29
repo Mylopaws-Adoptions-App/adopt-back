@@ -2,6 +2,7 @@ from django.db import models
 from django.contrib.auth import get_user_model
 from marketplace.models import Product
 from user.models import Address
+from marketplace.models import Category
 from coupons.models import Coupon
 # from payments.models import PaymentTransaction
 import uuid
@@ -39,6 +40,7 @@ class Order(models.Model):
                                                ('Verified', 'Verified'),
                                                ('Failed', 'Failed')],
                                       default="pending")
+    category = models.ForeignKey(Category, on_delete=models.CASCADE, blank=True, null=True)
     coupon = models.ForeignKey(
         Coupon, on_delete=models.SET_NULL, blank=True, null=True)
     

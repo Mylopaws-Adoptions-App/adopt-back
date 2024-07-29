@@ -161,7 +161,7 @@ class LoginSellerView(APIView):
             if user.is_staff and user.is_seller and user.is_active:
                 login(request, user)
                 token, _ = Token.objects.get_or_create(user=user)
-                return Response({'token': token.key}, status=status.HTTP_200_OK)
+                return Response({'token': token.key, "user_id": user.profile.id}, status=status.HTTP_200_OK)
 
         return Response({"message": "You have entered an invalid username or password"},
                         status=status.HTTP_400_BAD_REQUEST)

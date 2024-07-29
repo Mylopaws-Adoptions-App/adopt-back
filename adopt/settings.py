@@ -62,12 +62,14 @@ INSTALLED_APPS = [
     'marketplace',
     'coupons',
     'order',
+    'otp',
     'seller',
     'payments',
     'ads',
     'pricecalculator',
     'travel',
-    'assignment'
+    'assignment',
+    'django_crontab'
 ]
 
 MIDDLEWARE = [
@@ -274,7 +276,7 @@ LOGGING = {
         'file': {
             'level': 'INFO',
             'class': 'logging.FileHandler',
-            'filename': 'driver_assignment.log',
+            'filename': 'debug.log',
         },
     },
     'loggers': {
@@ -285,3 +287,7 @@ LOGGING = {
         },
     },
 }
+
+CRONJOBS = [
+    ('0 22 * * *', 'assignment.cron.assign_drivers_cron')
+]

@@ -16,7 +16,7 @@ from django.core.validators import validate_integer
 # Create your views here.
 
 
-class CategoryListView(generics.ListAPIView):
+class CategoryListViewMarketPlace(generics.ListAPIView):
     serializer_class = CategorySerializer
 
     def get_queryset(self):

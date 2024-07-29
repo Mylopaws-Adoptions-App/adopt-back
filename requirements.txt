@@ -29,3 +29,4 @@ pyfcm==1.5.4
 django-bootstrap4
 PyJWT
 paytmchecksum
+django-crontab

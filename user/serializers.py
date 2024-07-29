@@ -6,23 +6,11 @@ from django.contrib.auth import get_user_model
 from django.db.models import Q
 from dj_rest_auth.models import TokenModel
 from rest_framework import serializers
-
-from .models import Profile, Address, Category, Subcategory
+from django.db import transaction
+from .models import Profile, Address
 from api.serializers import PetListSerializer
 
 UserModel = get_user_model()
-
-
-class CategorySerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Category
-        fields = ['id', 'name']
-
-
-class SubcategorySerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Subcategory
-        fields = ['id', 'name', 'category']
 
 
 class ProfileSerializer(serializers.ModelSerializer):
@@ -30,13 +18,11 @@ class ProfileSerializer(serializers.ModelSerializer):
     username = serializers.SerializerMethodField(read_only=True)
     data = serializers.SerializerMethodField()
     rescued_pets = serializers.SerializerMethodField()
-    categories = CategorySerializer(many=True, read_only=True)
-    subcategories = SubcategorySerializer(many=True, read_only=True)
 
     class Meta:
         model = Profile
         fields = ('id', 'username', 'user', 'job', 'created_at', 'photo',
-                  'data', 'reg_token', 'name', 'age', 'email', "rescued_pets", 'bio', 'categories', 'subcategories')
+                  'data', 'reg_token', 'name', 'age', 'email', "rescued_pets", 'bio')
         read_only_fields = ('id', 'user', 'created_at',
                             'photo', 'username', 'rescued_pets')
 
@@ -86,15 +72,19 @@ class AddressSerializer(serializers.ModelSerializer):
 class UserSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)
     password1 = serializers.CharField(write_only=True)
+    name = serializers.CharField(write_only=True)
 
+    @transaction.atomic
     def create(self, validated_data):
+        name = validated_data.pop('name', None)
         user = UserModel.objects.create_user(
             username=validated_data['username'],
             password=validated_data['password'],
             is_staff=True,
             is_seller=True,
-
         )
+        user.profile.name = name
+        user.profile.save()
 
         permission = Permission.objects.filter(
             (Q(codename__contains='product') | Q(codename__contains='order')) & ~Q(
@@ -135,4 +125,4 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = UserModel
-        fields = ("id", "username", "password", "password1",)
+        fields = ("id", "username", "password", "password1", "name")

@@ -2,6 +2,8 @@ from django.shortcuts import render
 from rest_framework import generics, status
 from .models import *
 from coupons.models import *
+from user.models import Profile
+from pricecalculator.models import Ride
 from .serializers import OrderItemSerializer, OrderSerializer, OrderAddressSerilaizer, OrderListSerializer
 from user.serializers import AddressSerializer
 from rest_framework.exceptions import ValidationError
@@ -16,6 +18,7 @@ import uuid
 from payments.models import PaymentTransaction
 from payments.serializers import CreateTransactionSerializer
 from utils.sendsms import send_sms
+from django.contrib.auth import get_user_model
 
 class ListCreateItemsAPIView(generics.CreateAPIView):
     serializer_class = OrderItemSerializer
@@ -275,3 +278,79 @@ class SendSMSAPIView(generics.RetrieveAPIView):
         except Exception as e:
             print('hiiiiiiiiiiiii', str(e))
             return Response({"error": "Error."}, status=status.HTTP_400_BAD_REQUEST)
+
+
+class CreateRideOrderAPIView(generics.CreateAPIView):
+    serializer_class = OrderSerializer
+
+    def create(self, request, *args, **kwargs):
+        post_mutable = self.request.data.copy()
+        response = {}
+        try:
+            ride = Ride.objects.filter(customer=self.request.user.profile.id, order__isnull=True)
+            if ride.count() <= 0:
+                return Response({"error": "No ride found."}, status=status.HTTP_400_BAD_REQUEST)
+            ride = ride.first()
+            response["mrp_total"] = ride.total_price
+            post_mutable["mrp_total"] = ride.total_price
+        except Exception as e:
+            print(e)
+            return Response({"error": f"Internal Server Error: {e}", }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+        if 'coupon_code' in post_mutable and post_mutable['coupon_code'] != "":
+            try:
+                coupons_obj = Coupon.objects.get(user=self.request.user, code=post_mutable['coupon_code'],
+                                                 redeemed_status=False)
+                post_mutable['coupon'] = coupons_obj.id
+                response['discount_coupon_amount'] = round(
+                    ((response['mrp_total'] * coupons_obj.discount_value) / 100), 2)
+                coupons_obj.redeemed_status = True
+                coupons_obj.save()
+
+                discount_value = coupons_obj.discount_value
+            except Exception as e:
+                print(e)
+                return Response({"error": "Coupon code is imaginary."}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            response['patym_order_uid'] = post_mutable["patym_order_uid"] = uuid.uuid4().hex
+            response['delivery_cost'] = post_mutable['delivery_cost'] = 0
+            if "coupon_code" in post_mutable and post_mutable["coupon_code"] != "":
+                post_mutable['discount_coupon_amount'] = round(
+                    ((post_mutable['mrp_total'] * discount_value) / 100), 2)
+            else:
+                post_mutable['discount_coupon_amount'] = 0
+            post_mutable['payable_amount'] = post_mutable['mrp_total'] - post_mutable['discount_coupon_amount']
+            
+            User = get_user_model()
+            dummy_user, _ = User.objects.get_or_create(username='dummy_seller')
+            dummy_profile, _ = Profile.objects.get_or_create(
+                user=dummy_user,
+                defaults={
+                    'job': 'Existing',
+                    'name': 'Dummy Seller',
+                    'email': 'dummy@example.com',
+                    'hide': True
+                }
+            )
+            post_mutable["seller"] = dummy_profile.user.id
+            post_mutable['user'] = self.request.user.id
+            post_mutable['order_id'] = datetime.datetime.now().strftime("%s")
+            serializer = OrderSerializer(data=post_mutable)
+            if serializer.is_valid():
+                serializer.save()
+            else:
+                print(serializer.errors)
+            response['user'] = self.request.user.profile.id
+            order = Order.objects.filter(patym_order_uid=response['patym_order_uid'])
+            order = order.first()
+            category = Category.objects.get(name='Intracity')
+            order.category = category
+            order.save()
+            response['payable_amount'] = order.payable_amount
+            ride.order = order
+            ride.save()
+            return Response(response, status=status.HTTP_201_CREATED)
+        except Exception as e:
+            print(e)
+            return Response({"error": "Internal Server Error"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

@@ -3,6 +3,11 @@ from allauth.socialaccount.providers.oauth2.client import OAuth2Client
 from dj_rest_auth.registration.views import SocialLoginView
 from rest_framework.views import APIView
 from rest_framework.response import Response
+from rest_framework.authentication import TokenAuthentication
+from rest_framework import status
+from rest_framework import permissions
+from django.contrib.auth import login, authenticate
+from rest_framework.authtoken.models import Token
 from rest_framework import generics
 import json
 from .models import Profile, UserImage
@@ -60,3 +65,20 @@ class UpdateRegToken(APIView):
             request.user.profile.save()
             return Response({"message": "Token updated"})
         return Response({"message": "Token not updated"})
+    
+
+class LoginView(APIView):
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (permissions.AllowAny,)
+
+    def post(self, request, *args, **kwargs):
+        username = self.request.POST.get('username')
+        password = self.request.POST.get('password')
+        user = authenticate(username=username, password=password)
+        if user:
+            login(request, user)
+            token, _ = Token.objects.get_or_create(user=user)
+            return Response({'token': token.key, "user_id": user.profile.id}, status=status.HTTP_200_OK)
+
+        return Response({"message": "You have entered an invalid username or password"},
+                        status=status.HTTP_400_BAD_REQUEST)

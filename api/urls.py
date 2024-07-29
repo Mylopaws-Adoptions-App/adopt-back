@@ -6,7 +6,8 @@ from marketplace.views import *
 from seller.views import *
 
 urlpatterns = [
-    path('', include('dj_rest_auth.urls')),
+    # path('', include('dj_rest_auth.urls')),
+    path('login/', LoginView.as_view(), name='login'),
     path('registration/', include('dj_rest_auth.registration.urls')),
     path('rest-auth/google/', GoogleLogin.as_view(), name='google_login'),
     path('profile/', UpdateProfileAPIVIew.as_view(), name='update_profile'),
@@ -36,7 +37,7 @@ urlpatterns = [
 
     path('products/list/', ProductsListView.as_view(), name='product_list'),
     path('products/<int:id>/', ProductDetailAPIView.as_view(), name='product_detail'),
-    path('categories/list/', CategoryListView.as_view(), name='categories_list'),
+    path('categories/list/', CategoryListViewMarketPlace.as_view(), name='categories_list'),
 
     path('profile/address/', ListCreateAddressAPIView.as_view(), name='get_post_addresses'),
     path('profile/address/<int:pk>/', RetrieveUpdateDestroyAddressAPIView.as_view(),
@@ -52,7 +53,7 @@ urlpatterns = [
     path('pricecalculator/', include('pricecalculator.urls')),
     path('travel/', include('travel.urls')),
     path('assignment/', include('assignment.urls')),
-
+    path('otp/', include('otp.urls')),
     path('seller/registration/', CreateSellerView.as_view(), name='register_seller'),
     path('seller/login/', LoginSellerView.as_view(), name='login_seller'),
     path('seller/password/reset/', PasswordResetView.as_view(), name='password_reset'),

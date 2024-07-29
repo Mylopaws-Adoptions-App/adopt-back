@@ -1,4 +1,13 @@
 from django.db import models
+import os
+from django.core.exceptions import ValidationError
+from user.models import Profile
+
+def validate_file_extension(value):
+    ext = os.path.splitext(value.name)[1]
+    valid_extensions = ['.pdf', '.jpg', '.png']
+    if not ext.lower() in valid_extensions:
+        raise ValidationError('Unsupported file extension. Use PDF, JPG, or PNG.')
 
 class IntraCityTravelDriver(models.Model):
     VEHICLE_TYPE_CHOICES = [
@@ -6,9 +15,13 @@ class IntraCityTravelDriver(models.Model):
         ('Hatchback', 'Hatchback'),
     ]
     name = models.CharField(max_length=100)
-    aadharCard = models.ImageField(upload_to='uploads/', null=False)
-    vehicleRegistration = models.ImageField(upload_to='uploads/', null=False)
-    driverLicense = models.ImageField(upload_to='uploads/', null=False)
+    homelat = models.FloatField(blank=True, null=True)
+    homelon = models.FloatField(blank=True, null=True)
+    mobileNumber = models.CharField(max_length=15, default=9999999999)
+    user_id = models.OneToOneField(Profile, on_delete=models.CASCADE, primary_key=True)
+    aadharCard = models.ImageField(upload_to='uploads/', null=False, validators=[validate_file_extension])
+    vehicleRegistration = models.ImageField(upload_to='uploads/', null=False, validators=[validate_file_extension])
+    driverLicense = models.ImageField(upload_to='uploads/', null=False, validators=[validate_file_extension])
     vehicleType = models.CharField(max_length=10, choices=VEHICLE_TYPE_CHOICES)
     vehicleName = models.CharField(max_length=100, blank=True)
     vehicleColor = models.CharField(max_length=100)
@@ -18,7 +31,7 @@ class IntraCityTravelDriver(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     def __str__(self):
-        return self.name
+        return f"{self.name} and {self.user_id.id}"
 
 
 class VehicleImage(models.Model):
