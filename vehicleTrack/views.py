@@ -35,6 +35,8 @@ class VehicleViewSet(viewsets.ModelViewSet):
             return Response({"error": "Profile not found for this mobile number"}, status=status.HTTP_404_NOT_FOUND)
         vehicle_data = {
             "name": intraCityDriver.vehicleName,
+            "latitude": intraCityDriver.homelat,
+            "longitude": intraCityDriver.homelon,
             "carType": intraCityDriver.vehicleType,
         }
         
@@ -53,7 +55,7 @@ class VehicleViewSet(viewsets.ModelViewSet):
                 driver = driver_serializer.save()
                 
                 # Optionally, update the IntraCityTravelDriver instance
-                intraCityDriver.is_verified = True
+                intraCityDriver.isVerified = True
                 intraCityDriver.save()
                 
                 return Response({

@@ -25,6 +25,7 @@ class RideViewSet(viewsets.ModelViewSet):
         price_response = self.calculate_price(request)
 
         # Add the calculated price and distance to the request data
+        request.data['customer_id'] = self.request.user.profile.id
         request.data['total_price'] = price_response.data['total_price']
         request.data['total_distance'] = price_response.data['total_distance']
         request.data['rideStatus'] = 'Prescheduled'
