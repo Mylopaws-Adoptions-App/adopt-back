@@ -1,4 +1,4 @@
-from .utils import reset_driver_availability
+from .utils import reset_driver_availability, reset_driver_coords
 from .cron import assign_drivers_cron
 from rest_framework.response import Response
 from rest_framework import status
@@ -8,9 +8,7 @@ import logging
 from django.views.decorators.csrf import csrf_exempt
 from django.db import transaction
 from rest_framework.decorators import api_view
-from travel.models import IntraCityTravelDriver
 from rest_framework.authtoken.models import Token
-from vehicleTrack.models import Driver
 logger = logging.getLogger(__name__)
 
 
@@ -82,7 +80,7 @@ def get_driver_availability(request):
 @csrf_exempt
 @transaction.atomic
 @api_view(['POST'])
-def reset_driver_coords(request):
+def reset_coords(request):
     try:
         reset_driver_coords()
         return Response(data={

@@ -3,6 +3,7 @@ from .utils import get_distance, estimate_ride_duration, driverCost, reset_drive
 from django.utils import timezone
 import logging
 from vehicleTrack.models import Driver
+from order.models import Order
 from pricecalculator.models import Ride
 from rest_framework.response import Response
 from rest_framework import status
@@ -99,7 +100,14 @@ def greedy_with_local_search(rides, drivers, date):
 
     return assignments, total_profit
 
-
+def update_walker_location(ride, driver):
+    """
+    Update the driver's current location to the customer's pickup location
+    after a ride is completed.
+    """
+    driver.currlat = ride.pickupLat
+    driver.currlon = ride.pickupLon
+    driver.save()
 @transaction.atomic
 def assign_drivers_cron():
     try:
@@ -134,7 +142,10 @@ def assign_drivers_cron():
         for ride, driver in final_assignments:
             ride.driver = driver
             ride.save()
-
+            order = Order.objects.get(order_id=ride.order.order_id, seller__username='dummy_seller')
+            order.seller = driver.profile.user
+            order.save()
+            update_walker_location(ride, driver)
             # Update DriverAvailability
             start_hour = (ride.booking_time +
                           timezone.timedelta(hours=5, minutes=30)).hour
