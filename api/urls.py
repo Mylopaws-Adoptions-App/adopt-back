@@ -54,6 +54,7 @@ urlpatterns = [
     path('travel/', include('travel.urls')),
     path('assignment/', include('assignment.urls')),
     path('otp/', include('otp.urls')),
+    path('dogwalker/', include('dogwalker.urls')),
     path('seller/registration/', CreateSellerView.as_view(), name='register_seller'),
     path('seller/login/', LoginSellerView.as_view(), name='login_seller'),
     path('seller/password/reset/', PasswordResetView.as_view(), name='password_reset'),

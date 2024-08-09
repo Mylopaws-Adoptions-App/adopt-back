@@ -69,7 +69,8 @@ INSTALLED_APPS = [
     'pricecalculator',
     'travel',
     'assignment',
-    'django_crontab'
+    'django_crontab',
+    'dogwalker'
 ]
 
 MIDDLEWARE = [
@@ -289,5 +290,6 @@ LOGGING = {
 }
 
 CRONJOBS = [
-    ('0 22 * * *', 'assignment.cron.assign_drivers_cron')
+    ('0 22 * * *', 'assignment.cron.assign_drivers_cron'),
+    ('0 23 * * *', 'dogwalker.cron.assign_walkers_cron')
 ]

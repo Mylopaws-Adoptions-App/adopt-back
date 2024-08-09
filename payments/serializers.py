@@ -6,6 +6,7 @@ from rest_framework import status
 from .models import *
 from order.models import Order
 from pricecalculator.models import Ride
+from dogwalker.models import Walk
 from .PaytmHelper import PaytmPaymentProcess
 from django.core.exceptions import ObjectDoesNotExist
 from utils.sendsms import send_sms
@@ -52,7 +53,7 @@ class CreateTransactionSerializer(serializers.ModelSerializer):
 
         validated_data['payment_status'] = 'TXN_SUCCESS'
         # TO DO - Change dynamic nature for category check by passing it in the request payload
-        if order_obj.first().category.parent == 'Travel':
+        if order_obj.first().category.name == 'Intracity':
             try:
                 ride = Ride.objects.get(order__patym_order_uid=validated_data['patym_order_uid'])
                 pending_payment = 0.8 * ride.total_price
@@ -68,6 +69,17 @@ class CreateTransactionSerializer(serializers.ModelSerializer):
                 for ride in rides:
                     ride.pendingPayment = 0.8 * ride.total_price
                     ride.save()
+        elif order_obj.first().category.name == 'Dog-Walker':
+            try:
+                walk = Walk.objects.get(order__patym_order_uid=validated_data['patym_order_uid'])
+                pending_payment = 0
+                walk.paymentStatus = 'Completed'
+                walk.walkStatus = 'Scheduled'
+                walk.pendingPayment = pending_payment
+                walk.save()
+            except Walk.DoesNotExist:
+                return Response({"message": "No such walk found"}, status=status.HTTP_400_BAD_REQUEST)
+            
         order_obj.update(order_status='confirmed', payment_status='Verified')
 
         try:
