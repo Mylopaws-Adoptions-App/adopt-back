@@ -8,6 +8,7 @@ urlpatterns = [
     path('cart/', ListCreateItemsAPIView.as_view(), name='get_post_cart_item'),
     path('createRide/', CreateRideOrderAPIView.as_view(), name='create-ride-order'),
     path('createWalk/', CreateWalkOrderAPIView.as_view(), name='create-walk-order'),
+    path('createGroomingOrder/', CreateGroomOrderAPIView.as_view(), name='create-groom-order'),
     path('my-cart-items/', MyCartItemsAPIView.as_view(), name='get_my_cart_items'),
     path('list/', OrderListDetailsAPIView.as_view(), name='get_order_list'),
     path('<int:order_id>/', OrderDetailsAPIView.as_view(), name='get_order_details'),

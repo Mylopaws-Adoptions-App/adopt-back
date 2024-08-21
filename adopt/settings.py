@@ -70,7 +70,8 @@ INSTALLED_APPS = [
     'travel',
     'assignment',
     'django_crontab',
-    'dogwalker'
+    'dogwalker',
+    'grooming'
 ]
 
 MIDDLEWARE = [

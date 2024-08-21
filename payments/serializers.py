@@ -5,6 +5,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from .models import *
 from order.models import Order
+from grooming.models import GroomingOrder
 from pricecalculator.models import Ride
 from dogwalker.models import Walk
 from .PaytmHelper import PaytmPaymentProcess
@@ -79,7 +80,15 @@ class CreateTransactionSerializer(serializers.ModelSerializer):
                 walk.save()
             except Walk.DoesNotExist:
                 return Response({"message": "No such walk found"}, status=status.HTTP_400_BAD_REQUEST)
-            
+        elif order_obj.first().category.name == 'Grooming':
+            try:
+                groom = GroomingOrder.objects.get(order__patym_order_uid=validated_data['patym_order_uid'])
+                pending_payment = 0
+                groom.paymentStatus = 'Completed'
+                groom.pendingPayment = pending_payment
+                groom.save()
+            except GroomingOrder.DoesNotExist:
+                return Response({"message": "No such order found"}, status=status.HTTP_400_BAD_REQUEST)
         order_obj.update(order_status='confirmed', payment_status='Verified')
 
         try:
